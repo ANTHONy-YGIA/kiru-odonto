@@ -1,0 +1,30 @@
+# NOTAS — decisiones tomadas durante la construcción
+
+## Cambio de alcance: Supabase en lugar de localStorage (pedido del equipo, 17/12)
+El CLAUDE.md original decía "sin backend" y "PIN 1234". Por instrucción posterior del equipo se usa **Supabase (PostgreSQL)**:
+- Proyecto Supabase `kiru-odonto` (región sa-east-1, São Paulo, la más cercana a Puno).
+- Migraciones en `supabase/migrations/` (esquema, RLS, seed + portal).
+- **Multi-consultorio**: todas las tablas llevan `consultorio_id`; RLS con `private.mi_consultorio()` (security definer) → cada usuario solo ve su consultorio.
+- **Login real**: Supabase Auth con correo + contraseña. Al crear cuenta se pide el registro del consultorio (`registrar_consultorio`).
+- **Demo**: "Probar demo" = inicio de sesión **anónimo** + `crear_consultorio_demo()`, que clona el seed (`private.sembrar_demo`) en un consultorio propio. "Restablecer demo" (`restablecer_demo()`) borra y vuelve a sembrar. Esto reemplaza al PIN 1234.
+- **Portal del paciente**: `/p/:token` con token único por cita (uuid). RPC `security definer` (`portal_cita`, `portal_confirmar`, `portal_horarios_libres`, `portal_reprogramar`) validan el token. Los cambios llegan a la agenda por **Realtime** (tabla `citas` en la publicación `supabase_realtime`).
+- Acceso alternativo DNI + código de 4 dígitos (`portal_acceso`). Cada paciente tiene un código aleatorio.
+- **Ley 29733**: el registro de paciente exige marcar el consentimiento; se guarda `consentimiento_datos` y `consentimiento_at`.
+- Toda lectura/escritura pasa por `src/data/repository.ts`.
+
+## Prevención de cruces en dos capas
+- UI: los horarios ocupados/fuera de horario/pasados se muestran deshabilitados con candado.
+- BD: restricción `EXCLUDE USING gist` sobre `tstzrange(inicio, fin)` por consultorio (ignora canceladas). `fin` lo calcula un trigger porque una expresión con `timestamptz + interval` no es IMMUTABLE.
+
+## Otras decisiones
+- Tailwind **v4**: los design tokens están en `src/index.css` (`@theme`) en lugar de `tailwind.config`.
+- La plantilla de Vite trajo React 19 (no 18). Compatible con todo lo usado.
+- Hora en formato 24 h ("16:30") en toda la app. Zona horaria del consultorio: America/Lima (el seed y las RPC la usan; el navegador se asume en Perú).
+- **WhatsApp en la demo**: los celulares del seed son ficticios, así que en consultorios demo los enlaces `wa.me` se abren **sin número** (WhatsApp pide elegir el contacto). Así nunca se escribe a un desconocido. En consultorios reales se usa `wa.me/51<celular>`.
+- Dirección de demo "Jr. Ilave 315, Juliaca" es de ejemplo; cambiarla en Ajustes.
+- HashRouter para Netlify sin redirecciones.
+
+## Pendiente / riesgos
+- **Habilitar inicio de sesión anónimo** en Supabase: Authentication → Sign In / Providers → "Allow anonymous sign-ins". Sin eso "Probar demo" falla.
+- Para producción conviene activar CAPTCHA (Turnstile) en Auth para frenar la creación masiva de usuarios anónimos, y limpiar consultorios demo antiguos (p. ej. con pg_cron).
+- El código de 4 dígitos del portal es fácil de adivinar por fuerza bruta: aceptable para demo; en producción, limitar intentos.
