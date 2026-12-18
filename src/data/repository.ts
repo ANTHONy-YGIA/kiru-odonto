@@ -265,7 +265,9 @@ export async function registrarPaciente(d: { nombres: string; apellidos: string;
   })
   if (r.error) {
     if (r.error.message.toLowerCase().includes('already registered')) throw new ErrorAmigable('Ya existe una cuenta con ese correo. Inicia sesión.')
-    if (r.error.message.toLowerCase().includes('password')) throw new ErrorAmigable('La contraseña debe tener al menos 8 caracteres, con letras y números.')
+    const m = r.error.message.toLowerCase()
+    if (m.includes('pwned') || m.includes('known') || m.includes('leaked') || m.includes('weak and easy')) throw new ErrorAmigable('Esa contraseña aparece en filtraciones conocidas y no es segura. Elige otra contraseña.')
+    if (m.includes('password')) throw new ErrorAmigable('La contraseña debe tener mínimo 8 caracteres, con al menos una letra y un número.')
     humanizar(r.error)
   }
   // Si el correo ya existe, Supabase responde sin error pero sin identidades: se avisa igual.

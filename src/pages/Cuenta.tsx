@@ -1,4 +1,4 @@
-import { ArrowLeft, Eye, EyeOff, LogIn, MailCheck, ShieldCheck, UserPlus } from 'lucide-react'
+import { ArrowLeft, Check, Circle, Eye, X, EyeOff, LogIn, MailCheck, ShieldCheck, UserPlus } from 'lucide-react'
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Ilustracion } from '../components/Ilustraciones'
@@ -23,17 +23,44 @@ export function MarcoCuenta({ children, ancho = 'max-w-md' }: { children: ReactN
   )
 }
 
-function ClaveCampo({ id, valor, onCambio, autoComplete, error }: { id: string; valor: string; onCambio: (v: string) => void; autoComplete: string; error?: string }) {
+function ClaveCampo({ id, valor, onCambio, autoComplete, error, describe, onBlur }: { id: string; valor: string; onCambio: (v: string) => void; autoComplete: string; error?: string; describe?: string; onBlur?: () => void }) {
   const [ver, setVer] = useState(false)
   return (
     <div className="relative">
       <input id={id} type={ver ? 'text' : 'password'} autoComplete={autoComplete} className={`${input} pr-14`} value={valor}
-        onChange={(e) => onCambio(e.target.value)} aria-invalid={!!error} aria-describedby={`${id}-err`} />
+        onChange={(e) => onCambio(e.target.value)} onBlur={onBlur} aria-invalid={!!error} aria-describedby={[describe, `${id}-err`].filter(Boolean).join(' ')} />
       <button type="button" onClick={() => setVer(!ver)} aria-pressed={ver} aria-label={ver ? 'Ocultar contraseña' : 'Mostrar contraseña'}
         className="absolute top-1/2 right-1 grid size-11 -translate-y-1/2 place-items-center rounded-full text-stone-600 hover:bg-bio-50">
         {ver ? <EyeOff className="size-5" aria-hidden="true" /> : <Eye className="size-5" aria-hidden="true" />}
       </button>
     </div>
+  )
+}
+
+/** Requisitos de la contraseña (Supabase Auth exige mínimo 8 caracteres). Se muestran antes de escribir. */
+const REQUISITOS_CLAVE: [string, (c: string) => boolean][] = [
+  ['Mínimo 8 caracteres', (c) => c.length >= 8],
+  ['Al menos una letra', (c) => /[a-zA-Z]/.test(c)],
+  ['Al menos un número', (c) => /\d/.test(c)],
+]
+const ERROR_CLAVE = 'La contraseña debe tener mínimo 8 caracteres, con al menos una letra y un número.'
+const claveValida = (c: string) => REQUISITOS_CLAVE.every(([, ok]) => ok(c))
+
+/** Lista de requisitos que se marca al escribir. Con `marcar` (al salir del campo) lo que falta se pinta en rojo con ✕: avisa sin mover el formulario. */
+function RequisitosClave({ id, clave, marcar }: { id: string; clave: string; marcar?: boolean }) {
+  return (
+    <ul id={id} className="grid gap-1 text-sm sm:grid-cols-3" aria-label="Requisitos de la contraseña">
+      {REQUISITOS_CLAVE.map(([t, ok]) => {
+        const cumple = ok(clave)
+        const falta = !cumple && marcar
+        return (
+          <li key={t} className={`flex items-center gap-1.5 ${cumple ? 'font-semibold text-bio-800' : falta ? 'font-semibold text-coral-700' : 'text-stone-600'}`}>
+            {cumple ? <Check className="size-4 shrink-0" aria-hidden="true" /> : falta ? <X className="size-4 shrink-0" aria-hidden="true" /> : <Circle className="size-3.5 shrink-0" aria-hidden="true" />}
+            {t}<span className="sr-only">{cumple ? ': cumplido' : ': falta'}</span>
+          </li>
+        )
+      })}
+    </ul>
   )
 }
 
@@ -113,6 +140,7 @@ export function Registro() {
   const volver = params.get('volver')
   const [f, setF] = useState({ nombres: '', apellidos: '', dni: '', celular: '', email: '', clave: '' })
   const [consentimiento, setConsentimiento] = useState(false)
+  const [claveTocada, setClaveTocada] = useState(false)
   const [errores, setErrores] = useState<Errores>({})
   const [error, setError] = useState('')
   const [enviando, setEnviando] = useState(false)
@@ -129,7 +157,7 @@ export function Registro() {
     if (!/^\d{8}$/.test(f.dni)) e.dni = 'El DNI tiene 8 dígitos.'
     if (!/^9\d{8}$/.test(f.celular)) e.celular = 'El celular tiene 9 dígitos y empieza en 9.'
     if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())) e.email = 'Escribe un correo válido, por ejemplo nombre@gmail.com.'
-    if (f.clave.length < 8 || !/\d/.test(f.clave) || !/[a-zA-Z]/.test(f.clave)) e.clave = 'Usa al menos 8 caracteres, con letras y números.'
+    if (!claveValida(f.clave)) e.clave = f.clave ? ERROR_CLAVE : 'Escribe una contraseña de mínimo 8 caracteres.'
     if (!consentimiento) e.consentimiento = 'Necesitamos tu autorización para guardar tus datos.'
     return e
   }
@@ -147,7 +175,9 @@ export function Registro() {
       await pacienteVincular()
       navigate(destinoSeguro(volver))
     } catch (err) {
-      setError(err instanceof ErrorAmigable || err instanceof Error ? err.message : 'No pudimos crear tu cuenta.')
+      const msg = err instanceof ErrorAmigable || err instanceof Error ? err.message : 'No pudimos crear tu cuenta.'
+      // Si Auth rechaza la contraseña, el error se muestra junto al campo y el foco vuelve a él.
+      if (/contraseña/i.test(msg)) { setErrores({ clave: msg }); document.getElementById('rg-clave')?.focus() } else setError(msg)
     } finally {
       setEnviando(false)
     }
@@ -191,8 +221,11 @@ export function Registro() {
           {campo('celular', 'Celular', { inputMode: 'tel', maxLength: 9, autoComplete: 'tel-national', placeholder: '9XXXXXXXX' })}
         </div>
         {campo('email', 'Correo', { type: 'email', autoComplete: 'email' }, 'Te enviaremos un enlace para verificarlo y tus recordatorios.')}
-        <Campo etiqueta="Contraseña" id="rg-clave" ayuda="Al menos 8 caracteres, con letras y números.">
-          <ClaveCampo id="rg-clave" valor={f.clave} onCambio={(v) => setF({ ...f, clave: v })} autoComplete="new-password" error={errores.clave} />
+        <Campo etiqueta="Contraseña" id="rg-clave">
+          <RequisitosClave id="rg-clave-req" clave={f.clave} marcar={claveTocada} />
+          <ClaveCampo id="rg-clave" valor={f.clave} autoComplete="new-password" error={errores.clave ?? (claveTocada && !claveValida(f.clave) ? ERROR_CLAVE : undefined)} describe="rg-clave-req"
+            onCambio={(v) => { setF({ ...f, clave: v }); if (errores.clave && claveValida(v)) setErrores({ ...errores, clave: undefined }) }}
+            onBlur={() => setClaveTocada(!!f.clave)} />
           <MensajeError id="rg-clave-err" texto={errores.clave} />
         </Campo>
         <div className={`rounded-2xl p-4 ring-1 ${errores.consentimiento ? 'bg-coral-50 ring-coral-200' : 'bg-lienzo ring-bio-100'}`}>

@@ -3,7 +3,7 @@ import { motion } from 'framer-motion'
 import { useState } from 'react'
 import { GraficoAsistencia, GraficoCitasPorDia, GraficoMotivos, GraficoOcupacion } from '../components/Graficos'
 import { Ilustracion } from '../components/Ilustraciones'
-import { Contador, EncabezadoPagina, Esqueleto, tarjeta, Vacio } from '../components/ui'
+import { Contador, EncabezadoPagina, Esqueleto, SinDatos, tarjeta, Vacio } from '../components/ui'
 import { listarCitas } from '../data/repository'
 import { asistencia, citasPorDia, diasHabiles, motivosFrecuentes, ocupacion } from '../lib/estadisticas'
 import { useDatos } from '../lib/useDatos'
@@ -41,17 +41,20 @@ export function Reportes() {
   const pasadas = citas.filter((c) => new Date(c.inicio) <= new Date())
   const dias = diasHabiles(desde, addDays(hoy, 1), consultorio.horario)
   const a = asistencia(pasadas)
-  const pct = a.asistieron + a.faltaron ? Math.round((a.asistieron / (a.asistieron + a.faltaron)) * 100) : 0
+  const activas = citas.filter((c) => c.estado !== 'cancelada').length
+  const concluidas = a.asistieron + a.faltaron
+  // Sin citas en el periodo, los porcentajes no significan nada: null = "Sin datos aún".
+  const pct = concluidas ? Math.round((a.asistieron / concluidas) * 100) : null
   const ocup = ocupacion(citas, dias, consultorio.horario)
-  const promOcup = ocup.length ? Math.round(ocup.reduce((s, d) => s + d.ocupacion, 0) / ocup.length) : 0
+  const promOcup = activas && ocup.length ? Math.round(ocup.reduce((s, d) => s + d.ocupacion, 0) / ocup.length) : null
   const motivos = motivosFrecuentes(citas)
 
-  const kpis = [
-    ['Citas en el periodo', citas.filter((c) => c.estado !== 'cancelada').length, ''],
+  const kpis: [string, number | null, string][] = [
+    ['Citas en el periodo', activas, ''],
     ['Asistencia', pct, '%'],
-    ['Inasistencias', a.faltaron, ''],
+    ['Inasistencias', concluidas ? a.faltaron : null, ''],
     ['Ocupación promedio', promOcup, '%'],
-  ] as const
+  ]
 
   return (
     <div>
@@ -60,7 +63,7 @@ export function Reportes() {
         {kpis.map(([t, n, s]) => (
           <div key={t} className={`${tarjeta} p-4`}>
             <p className="text-sm text-stone-600">{t}</p>
-            <p className="font-display text-3xl font-semibold"><Contador valor={n} sufijo={s} /></p>
+            {n === null ? <p className="mt-1.5"><SinDatos /></p> : <p className="font-display text-3xl font-semibold"><Contador valor={n} sufijo={s} /></p>}
           </div>
         ))}
       </section>
@@ -68,7 +71,9 @@ export function Reportes() {
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
         <section className={`${tarjeta} p-5 lg:col-span-2`} aria-labelledby="r1">
           <h2 id="r1" className="mb-3 text-xl font-semibold">Citas por día</h2>
-          <GraficoCitasPorDia datos={citasPorDia(citas, dias, periodo === 7)} alto={periodo === 7 ? 240 : 260} />
+          {citas.length
+            ? <GraficoCitasPorDia datos={citasPorDia(citas, dias, periodo === 7)} alto={periodo === 7 ? 240 : 260} />
+            : <p className="text-stone-600">Sin datos aún: todavía no hay citas en este periodo.</p>}
         </section>
         <section className={`${tarjeta} p-5`} aria-labelledby="r2">
           <h2 id="r2" className="mb-3 text-xl font-semibold">Asistencia vs. inasistencia</h2>
@@ -77,11 +82,11 @@ export function Reportes() {
         </section>
         <section className={`${tarjeta} p-5`} aria-labelledby="r3">
           <h2 id="r3" className="mb-3 text-xl font-semibold">Motivos de consulta más frecuentes</h2>
-          {motivos.length ? <GraficoMotivos datos={motivos} /> : <p className="text-stone-600">Todavía no hay citas en este periodo.</p>}
+          {motivos.length ? <GraficoMotivos datos={motivos} /> : <p className="text-stone-600">Sin datos aún: todavía no hay citas en este periodo.</p>}
         </section>
         <section className={`${tarjeta} p-5 lg:col-span-2`} aria-labelledby="r4">
           <h2 id="r4" className="mb-1 text-xl font-semibold">Ocupación de la agenda</h2>
-          <GraficoOcupacion datos={ocup} />
+          {activas ? <GraficoOcupacion datos={ocup} /> : <p className="text-stone-600">Sin datos aún: la ocupación se calcula cuando haya citas en este periodo.</p>}
         </section>
       </div>
     </div>

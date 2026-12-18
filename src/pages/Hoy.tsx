@@ -8,19 +8,14 @@ import { Anillo, COLOR, GraficoCitasPorDia } from '../components/Graficos'
 import { Ilustracion } from '../components/Ilustraciones'
 import { avisarCambios } from '../components/NuevaCita'
 import { Timeline } from '../components/Timeline'
-import { Contador, Esqueleto, tarjeta } from '../components/ui'
+import { Contador, Esqueleto, SinDatos, tarjeta } from '../components/ui'
 import { listarCitas, marcarRecordatorio } from '../data/repository'
 import { asistencia, citasPorDia, diasHabiles, ocupacionDia } from '../lib/estadisticas'
-import { capitalizar, fechaLarga, hora } from '../lib/fechas'
+import { capitalizar, fechaLarga, hora, saludo } from '../lib/fechas'
 import { recordarPorWhatsApp } from '../lib/recordar'
 import { useDatos } from '../lib/useDatos'
 import { toast, toastError, useSesion } from '../store/session'
 import type { Cita } from '../types'
-
-function saludo() {
-  const h = new Date().getHours()
-  return h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'
-}
 
 export function Hoy() {
   const { consultorio, perfil } = useSesion()
@@ -56,9 +51,11 @@ export function Hoy() {
   const porConfirmarManana = manana.filter((c) => c.estado === 'por_confirmar').length
   const semana = citas.filter((c) => new Date(c.inicio) < new Date() && new Date(c.inicio) >= subDays(hoy, 7))
   const a = asistencia(semana)
-  const pctAsistencia = a.asistieron + a.faltaron ? Math.round((a.asistieron / (a.asistieron + a.faltaron)) * 100) : 100
-  const ocup = ocupacionDia(hoy, consultorio.horario, deHoy)
+  // Sin citas en el periodo no hay porcentaje que mostrar: null = "Sin datos aún".
+  const pctAsistencia = a.asistieron + a.faltaron ? Math.round((a.asistieron / (a.asistieron + a.faltaron)) * 100) : null
+  const ocup = activasHoy.length ? ocupacionDia(hoy, consultorio.horario, deHoy) : null
   const dias = diasHabiles(subDays(hoy, 6), addDays(hoy, 1), consultorio.horario)
+  const porDia = citasPorDia(citas, dias)
   const minutos = siguiente ? differenceInMinutes(new Date(siguiente.inicio), new Date()) : 0
   const p = siguiente?.paciente
   const alertas = p ? [...p.alergias.map((x) => `Alergia: ${x}`), ...p.antecedentes] : []
@@ -68,11 +65,11 @@ export function Hoy() {
     recordarPorWhatsApp(siguiente, consultorio).then(() => marcarRecordatorio(siguiente.id)).then(() => { toast('Recordatorio abierto en WhatsApp'); avisarCambios() }).catch(toastError)
   }
 
-  const indicadores = [
-    { v: activasHoy.length ? confirmadasHoy / activasHoy.length : 0, n: confirmadasHoy, suf: `/${activasHoy.length}`, t: 'confirmadas hoy', c: COLOR.confirmadas, to: '/app/agenda' },
-    { v: pctAsistencia / 100, n: pctAsistencia, suf: '%', t: 'asistencia semanal', c: COLOR.oscuro, to: '/app/reportes' },
+  const indicadores: { v: number; n: number | null; suf: string; t: string; c: string; to: string }[] = [
+    { v: activasHoy.length ? confirmadasHoy / activasHoy.length : 0, n: activasHoy.length ? confirmadasHoy : null, suf: `/${activasHoy.length}`, t: 'confirmadas hoy', c: COLOR.confirmadas, to: '/app/agenda' },
+    { v: (pctAsistencia ?? 0) / 100, n: pctAsistencia, suf: '%', t: 'asistencia semanal', c: COLOR.oscuro, to: '/app/reportes' },
     { v: manana.length ? porConfirmarManana / manana.length : 0, n: porConfirmarManana, suf: '', t: 'por confirmar mañana', c: COLOR.pendientes, to: '/app/confirmaciones' },
-    { v: ocup / 100, n: ocup, suf: '%', t: 'ocupación de hoy', c: '#2156d8', to: '/app/reportes' },
+    { v: (ocup ?? 0) / 100, n: ocup, suf: '%', t: 'ocupación de hoy', c: '#2156d8', to: '/app/reportes' },
   ]
 
   return (
@@ -120,7 +117,9 @@ export function Hoy() {
                 <Link to={x.to} className={`${tarjeta} flex items-center gap-3 p-3.5 hover:ring-2 hover:ring-bio-200`}>
                   <Anillo valor={x.v} color={x.c} />
                   <span className="min-w-0">
-                    <span className="block font-display text-2xl leading-none font-semibold"><Contador valor={x.n} />{x.suf}</span>
+                    {x.n === null
+                      ? <span className="block leading-tight"><SinDatos className="text-sm" /><span className="sr-only">:</span></span>
+                      : <span className="block font-display text-2xl leading-none font-semibold"><Contador valor={x.n} />{x.suf}</span>}
                     <span className="text-[13px] leading-tight text-stone-600">{x.t}</span>
                   </span>
                 </Link>
@@ -133,7 +132,9 @@ export function Hoy() {
               <h2 id="sem-t" className="text-xl font-semibold">Esta semana</h2>
               <Link to="/app/reportes" className="inline-flex min-h-11 items-center gap-1 text-sm font-semibold text-bio-700">Reportes <ArrowRight className="size-4" aria-hidden="true" /></Link>
             </div>
-            <GraficoCitasPorDia datos={citasPorDia(citas, dias)} alto={170} />
+            {porDia.some((d) => d.atendidas || d.inasistencias || d.pendientes)
+              ? <GraficoCitasPorDia datos={porDia} alto={170} />
+              : <p className="py-6 text-center text-stone-600">Sin datos aún: todavía no hay citas esta semana.</p>}
           </section>
         </div>
 

@@ -81,6 +81,12 @@ export function Vacio({ icono, titulo, texto, children }: { icono: ReactNode; ti
   )
 }
 
+/** Indicador sin citas en el periodo: se dice en palabras en vez de un 0 % o 100 % engañoso. */
+export const SIN_DATOS = 'Sin datos aún'
+export function SinDatos({ className = '' }: { className?: string }) {
+  return <span className={`font-sans font-semibold text-stone-600 ${className || 'text-base'}`}>{SIN_DATOS}</span>
+}
+
 /** Número que cuenta desde 0 al aparecer (respeta prefers-reduced-motion). */
 export function Contador({ valor, sufijo = '' }: { valor: number; sufijo?: string }) {
   const ref = useRef<HTMLSpanElement>(null)

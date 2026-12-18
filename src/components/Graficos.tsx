@@ -2,7 +2,7 @@ import { motion, useReducedMotion } from 'framer-motion'
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from 'recharts'
-import { Contador } from './ui'
+import { Contador, SIN_DATOS } from './ui'
 
 export const COLOR = {
   atendidas: '#62c6a5',
@@ -51,7 +51,7 @@ export function GraficoCitasPorDia({ datos, alto = 220 }: { datos: { dia: string
 export function GraficoAsistencia({ asistieron, faltaron, cancelaron }: { asistieron: number; faltaron: number; cancelaron: number }) {
   const animar = !useReducedMotion()
   const total = asistieron + faltaron
-  const pct = total ? Math.round((asistieron / total) * 100) : 0
+  const pct = total ? Math.round((asistieron / total) * 100) : null
   const datos = [
     { n: 'Asistieron', v: asistieron, c: COLOR.confirmadas },
     { n: 'No asistieron', v: faltaron, c: COLOR.inasistencias },
@@ -60,6 +60,7 @@ export function GraficoAsistencia({ asistieron, faltaron, cancelaron }: { asisti
   return (
     <figure className="m-0 flex flex-wrap items-center gap-6">
       <div className="relative size-44" aria-hidden="true">
+        {total + cancelaron === 0 && <span className="absolute inset-0 rounded-full border-[14px] border-bio-50" />}
         <ResponsiveContainer>
           <PieChart accessibilityLayer={false}>
             <Pie rootTabIndex={-1} data={datos} dataKey="v" nameKey="n" innerRadius="68%" outerRadius="100%" paddingAngle={2} stroke="none" isAnimationActive={animar} animationDuration={800}>
@@ -69,7 +70,9 @@ export function GraficoAsistencia({ asistieron, faltaron, cancelaron }: { asisti
           </PieChart>
         </ResponsiveContainer>
         <div className="pointer-events-none absolute inset-0 grid place-items-center text-center">
-          <span><span className="block font-display text-3xl font-semibold"><Contador valor={pct} sufijo="%" /></span><span className="text-xs text-stone-600">asistencia</span></span>
+          {pct === null
+            ? <span className="max-w-24 text-sm leading-tight font-semibold text-stone-600">{SIN_DATOS}</span>
+            : <span><span className="block font-display text-3xl font-semibold"><Contador valor={pct} sufijo="%" /></span><span className="text-xs text-stone-600">asistencia</span></span>}
         </div>
       </div>
       <figcaption>
@@ -78,7 +81,7 @@ export function GraficoAsistencia({ asistieron, faltaron, cancelaron }: { asisti
             <li key={d.n} className="flex items-center gap-2"><span className="size-3 rounded-full" style={{ background: d.c }} aria-hidden="true" />{d.n}: <b className="tabular-nums">{d.v}</b></li>
           ))}
         </ul>
-        <span className="sr-only">Asistencia de {pct} por ciento.</span>
+        <span className="sr-only">{pct === null ? 'Asistencia: sin datos aún, no hay citas concluidas en este periodo.' : `Asistencia de ${pct} por ciento.`}</span>
       </figcaption>
     </figure>
   )

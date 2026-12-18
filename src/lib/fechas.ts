@@ -9,6 +9,12 @@ export const fechaCorta = (d: Date | string) => format(new Date(d), "EEE d MMM",
 export const fechaISO = (d: Date) => format(d, 'yyyy-MM-dd')
 export const capitalizar = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
+/** Saludo según la hora: días 5–12, tardes 12–19, noches 19–5. */
+export function saludo(d = new Date()) {
+  const h = d.getHours()
+  return h >= 5 && h < 12 ? 'Buenos días' : h >= 12 && h < 19 ? 'Buenas tardes' : 'Buenas noches'
+}
+
 export function diaRelativo(d: Date | string) {
   const f = new Date(d)
   const hoy = new Date()

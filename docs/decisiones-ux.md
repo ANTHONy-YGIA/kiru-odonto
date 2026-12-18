@@ -176,3 +176,23 @@ Las capturas citadas están en [`docs/capturas/`](capturas/) (móvil 390×844 y 
   - Las capturas simulan el horario de atención: reloj del navegador a las 10:40 (hora de Lima), para que se vea "Siguiente paciente".
 - **Fase 4 (17/12/2026)**: 0 violaciones en 34 estados. Lighthouse móvil en el sitio publicado: accesibilidad 100, buenas prácticas 100, SEO 100, rendimiento 91.
 - **PWA**: el manifest usa el isotipo de Bio Salud-Oral (192, 512 y maskable). El service worker deja abrir la app sin conexión.
+
+## 10. Ajustes finales de IHC
+
+| Decisión de diseño | Principio | Dónde se ve en la app |
+|---|---|---|
+| El **saludo cambia con la hora**: "Buenos días" (5–12), "Buenas tardes" (12–19), "Buenas noches" (19–5). Una sola función (`saludo()` en `src/lib/fechas.ts`) para que el texto sea igual en todas partes. | Nielsen #2 (coincidencia con el mundo real); consistencia (#4). | Panel → Hoy; portal del paciente; respuesta al recordatorio. |
+| **Indicadores sin datos**: si no hay citas en el periodo, se escribe "Sin datos aún" en vez de un 0 % o 100 % que no significa nada. Así pasa con asistencia, ocupación, confirmadas e inasistencias. Los gráficos vacíos se reemplazan por una frase que explica por qué ("todavía no hay citas en este periodo"). Los conteos que sí son ciertos con cero citas, como "0 por confirmar mañana" o "Citas en el periodo: 0", se mantienen. | Nielsen #1 (visibilidad del estado: no mostrar un estado falso); Norman (modelo conceptual correcto). | Hoy (tarjetas de indicadores y "Esta semana"); Reportes (resumen, asistencia, motivos, ocupación). |
+| **Contraseña de mínimo 8 caracteres anunciada antes de escribir**: bajo "Contraseña" hay una lista de requisitos (mínimo 8 caracteres, una letra, un número) que se marca con ✓ al cumplirse. Al salir del campo, lo que falta se pinta en rojo con ✕. Si se envía igual, aparece el mensaje "La contraseña debe tener mínimo 8 caracteres, con al menos una letra y un número" junto al campo. Si Supabase Auth rechaza la contraseña (débil o filtrada), el error se muestra en el mismo lugar y el foco vuelve al campo. | Prevención de errores (Nielsen #5); reconocer antes que recordar (#6); ayudar a reconocer y corregir errores (#9); WCAG 3.3.1, 3.3.2 y 3.3.3. | Crear cuenta. |
+| Al salir del campo de contraseña, la validación **no agrega líneas nuevas**, porque las agregadas desplazaban el botón "Crear cuenta". En la prueba con Playwright, el toque caía fuera del botón y el formulario no se enviaba. Ahora solo cambia el color de la lista, que ya estaba visible. | WCAG 3.2.2 (cambios inesperados al interactuar); estabilidad del diseño. | Crear cuenta. |
+| **Citas cuyo horario ya pasó**: el portal nunca muestra como "Tu cita es hoy" una cita que ya empezó. Pasa a "Citas anteriores" con la etiqueta "Ya pasó" (reloj + texto), no "Confirmada". La pantalla actualiza la hora cada 30 s y al volver a la pestaña, así que no se queda con una hora vieja. | Nielsen #1 y #2. | Portal → Mis citas. |
+| **No se pueden pedir horarios pasados**: la base de datos solo ofrece y acepta horarios futuros (`t > now()`). Además, el portal oculta los horarios que pasan mientras la pantalla está abierta y deselecciona uno que haya pasado. Ignora el horario de un enlace viejo de la portada, y si hoy ya no quedan horarios, lo dice ("Ya no quedan horarios libres hoy. Prueba con otro día"). | Prevención de errores (Nielsen #5); restricciones (Norman). | Portal → Pedir cita y Cambiar horario. |
+
+- **Verificación (18/12/2026, 00:45 en Lima)**: axe-core (WCAG 2.0/2.1/2.2 A y AA) sobre 8 estados × 2 tamaños = 16 capturas: crear cuenta (vacío y con errores), Hoy y Reportes (con datos y sin citas), Mis citas con una cita pasada de hoy y Pedir cita. Resultado: **0 violaciones**.
+  - Comprobado además:
+    - Saludo "Buenas noches" en el panel y en el portal.
+    - "Sin datos aún" en 4 indicadores de Hoy y 8 lugares de Reportes, sin ningún "100 %".
+    - La cita de las 00:00 aparece como "Ya pasó" y no como "Tu cita es hoy".
+    - Un horario pasado en el enlace no queda preseleccionado.
+    - Al enviar con errores, el foco va al primer campo con error.
+

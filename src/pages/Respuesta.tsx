@@ -4,7 +4,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Ilustracion } from '../components/Ilustraciones'
 import { btn, Cargando, tarjeta, Vacio } from '../components/ui'
 import { respuestaCita, responderCita } from '../data/repository'
-import { capitalizar, fechaLarga, hora } from '../lib/fechas'
+import { capitalizar, fechaLarga, hora, saludo } from '../lib/fechas'
 import type { RespuestaCita } from '../types'
 import { MarcoCuenta } from './Cuenta'
 
@@ -46,7 +46,7 @@ export function Respuesta() {
   const cerrada = d.usado || d.vencido || (d.estado !== 'por_confirmar' && d.estado !== 'confirmada')
   return (
     <MarcoCuenta>
-      <h1 className="text-3xl font-semibold tracking-tight">Hola, {d.nombre}</h1>
+      <h1 className="text-3xl font-semibold tracking-tight">{saludo()}, {d.nombre}</h1>
       <section aria-labelledby="cita-t" className="mt-4 overflow-hidden rounded-[28px] bg-white shadow-[var(--shadow-soft)]">
         <div className="bg-bio-800 p-6 text-white">
           <h2 id="cita-t" className="font-sans text-base font-semibold text-bio-100">Tu cita en {d.consultorio}</h2>

@@ -14,7 +14,8 @@ import { btn, Cargando, Dialogo, tarjeta, Vacio } from '../components/ui'
 import {
   cerrarSesion, pacienteCancelar, pacienteConfirmar, pacienteHorarios, pacientePedirCita, pacienteReprogramar, pacienteResumen, pacienteVincular, tipoCuenta,
 } from '../data/repository'
-import { capitalizar, fechaCorta, fechaISO, fechaLarga, hora } from '../lib/fechas'
+import { capitalizar, fechaCorta, fechaISO, fechaLarga, hora, saludo } from '../lib/fechas'
+import { useAhora } from '../lib/useAhora'
 import { activarAvisos, alCambiarInstalacion, appInstalada, esIOS, estadoAvisos, instalar, puedeInstalar } from '../lib/push'
 import { enlaceConsultorio } from '../lib/whatsapp'
 import { toast, toastError } from '../store/session'
@@ -23,7 +24,8 @@ import { MOTIVOS, type CitaPaciente, type Hallazgo, type ResumenPaciente } from 
 const Ctx = createContext<{ r: ResumenPaciente; recargar: () => Promise<void> } | null>(null)
 const usePortal = () => useContext(Ctx)!
 
-const pendiente = (c: CitaPaciente) => new Date(c.inicio).getTime() > Date.now() && (c.estado === 'por_confirmar' || c.estado === 'confirmada')
+/** Pendiente = aún no empieza. Una cita cuya hora ya pasó nunca se muestra como "hoy" ni como próxima. */
+const pendiente = (c: CitaPaciente, ahora = Date.now()) => new Date(c.inicio).getTime() > ahora && (c.estado === 'por_confirmar' || c.estado === 'confirmada')
 
 /** Guardia + datos del portal: requiere cuenta de paciente con correo verificado. */
 export function PortalPaciente() {
@@ -99,7 +101,7 @@ function MarcoPortal({ children, nombre }: { children: React.ReactNode; nombre?:
         </button>
       </header>
       <main className="mx-auto max-w-4xl px-4 pb-16 sm:px-6">
-        {nombre && <h1 className="mb-4 text-3xl font-semibold tracking-tight sm:text-4xl">Hola, {nombre}</h1>}
+        {nombre && <h1 className="mb-4 text-3xl font-semibold tracking-tight sm:text-4xl">{saludo()}, {nombre}</h1>}
         {children}
       </main>
     </div>
@@ -109,9 +111,10 @@ function MarcoPortal({ children, nombre }: { children: React.ReactNode; nombre?:
 // ------------------------------------------------------------ Mis citas ----
 export function MisCitas() {
   const { r, recargar } = usePortal()
-  const futuras = r.citas.filter(pendiente).sort((a, b) => a.inicio.localeCompare(b.inicio))
+  const ahora = useAhora()
+  const futuras = r.citas.filter((c) => pendiente(c, ahora)).sort((a, b) => a.inicio.localeCompare(b.inicio))
   const proxima = futuras[0]
-  const pasadas = r.citas.filter((c) => !pendiente(c))
+  const pasadas = r.citas.filter((c) => !pendiente(c, ahora)).sort((a, b) => b.inicio.localeCompare(a.inicio))
   const [cambiar, setCambiar] = useState(false)
   const [cancelar, setCancelar] = useState(false)
   const [trabajando, setTrabajando] = useState(false)
@@ -128,7 +131,7 @@ export function MisCitas() {
         <section aria-labelledby="prox-t" className="overflow-hidden rounded-[28px] bg-white shadow-[var(--shadow-soft)]">
           <div className="bg-bio-800 p-6 text-white">
             <h2 id="prox-t" className="font-sans text-base font-semibold text-bio-100">
-              {(() => { const d = differenceInCalendarDays(new Date(proxima.inicio), new Date()); return d === 0 ? 'Tu cita es hoy' : d === 1 ? 'Tu cita es mañana' : `Tu próxima cita · faltan ${d} días` })()}
+              {(() => { const d = differenceInCalendarDays(new Date(proxima.inicio), ahora); return d === 0 ? 'Tu cita es hoy' : d === 1 ? 'Tu cita es mañana' : `Tu próxima cita · faltan ${d} días` })()}
             </h2>
             <p className="mt-1 font-display text-3xl leading-tight font-semibold text-white sm:text-4xl">{capitalizar(fechaLarga(proxima.inicio))}</p>
             <p className="mt-1 flex items-center gap-2 font-display text-2xl font-semibold"><Clock className="size-6" aria-hidden="true" /> {hora(proxima.inicio)}</p>
@@ -163,7 +166,9 @@ export function MisCitas() {
             {pasadas.slice(0, 10).map((c) => (
               <li key={c.id} className="flex flex-wrap items-center justify-between gap-2 rounded-[20px] bg-white px-4 py-3 shadow-[var(--shadow-soft)]">
                 <span><b className="font-semibold">{capitalizar(fechaCorta(c.inicio))} · {hora(c.inicio)}</b><span className="block text-sm text-stone-600">{c.motivo}</span></span>
-                <EstadoBadge estado={c.estado} />
+                {c.estado === 'por_confirmar' || c.estado === 'confirmada'
+                  ? <span className="inline-flex min-h-8 items-center gap-1.5 rounded-full bg-stone-100 px-3 text-sm font-semibold text-stone-700"><Clock className="size-4" aria-hidden="true" /> Ya pasó</span>
+                  : <EstadoBadge estado={c.estado} />}
               </li>
             ))}
           </ul>
@@ -196,7 +201,8 @@ export function MisCitas() {
 /** Días hábiles y horarios libres reales; los ocupados no aparecen (prevención de errores). */
 function ElegirHorario({ excluir, textoBoton, inicial, onElegido }: { excluir?: string; textoBoton: string; inicial?: string; onElegido: (iso: string) => void }) {
   const { r } = usePortal()
-  const hoy = startOfDay(new Date())
+  const ahora = useAhora()
+  const hoy = startOfDay(new Date(ahora))
   const dias = Array.from({ length: 21 }, (_, i) => addDays(hoy, i)).filter((d) => r.consultorio.horario.dias.includes(((d.getDay() + 6) % 7) + 1)).slice(0, 14)
   const [dia, setDia] = useState(() => (inicial ? startOfDay(new Date(inicial)) : dias[0]))
   const [libres, setLibres] = useState<string[] | null>(null)
@@ -213,6 +219,10 @@ function ElegirHorario({ excluir, textoBoton, inicial, onElegido }: { excluir?: 
       if (sel && !l.includes(sel)) setSel(null)
     }).catch((e) => { toastError(e); setLibres([]) })
   }, [dia, excluir]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Los horarios que pasan mientras la pantalla está abierta desaparecen solos (la base también los rechaza).
+  const vigentes = libres?.filter((h) => new Date(h).getTime() > ahora) ?? null
+  useEffect(() => { if (sel && new Date(sel).getTime() <= ahora) setSel(null) }, [ahora, sel])
 
   return (
     <div className="space-y-4">
@@ -232,11 +242,11 @@ function ElegirHorario({ excluir, textoBoton, inicial, onElegido }: { excluir?: 
       </div>
       <div>
         <p id="hora-l" className="mb-2 font-semibold">Hora · {capitalizar(fechaLarga(dia))}</p>
-        {libres === null ? <Cargando texto="Buscando horarios libres…" filas={2} /> : libres.length === 0 ? (
-          <p className="rounded-2xl bg-lienzo p-4 text-stone-700">No quedan horarios libres ese día. Prueba con otro.</p>
+        {vigentes === null ? <Cargando texto="Buscando horarios libres…" filas={2} /> : vigentes.length === 0 ? (
+          <p className="rounded-2xl bg-lienzo p-4 text-stone-700">{isSameDay(dia, hoy) ? 'Ya no quedan horarios libres hoy. Prueba con otro día.' : 'No quedan horarios libres ese día. Prueba con otro.'}</p>
         ) : (
           <div role="group" aria-labelledby="hora-l" className="grid grid-cols-3 gap-2 sm:grid-cols-4">
-            {libres.map((h) => (
+            {vigentes.map((h) => (
               <button key={h} type="button" aria-pressed={sel === h} onClick={() => setSel(h)}
                 className={`min-h-12 rounded-2xl border-2 font-semibold ${sel === h ? 'border-bio-900 bg-bio-900 text-white' : 'border-dashed border-bio-300 bg-white text-bio-800 hover:bg-bio-50'}`}>
                 {hora(h)}
@@ -257,12 +267,14 @@ function ElegirHorario({ excluir, textoBoton, inicial, onElegido }: { excluir?: 
 export function PedirCita() {
   const { r, recargar } = usePortal()
   const [params] = useSearchParams()
-  const inicial = params.get('inicio') ?? undefined
+  // Un horario elegido en la portada que ya pasó se ignora: se empieza por el primer horario libre.
+  const pedido = params.get('inicio')
+  const inicial = pedido && new Date(pedido).getTime() > Date.now() ? pedido : undefined
   const [motivo, setMotivo] = useState('')
   const [elegido, setElegido] = useState<string | null>(null)
   const [enviando, setEnviando] = useState(false)
   const [listo, setListo] = useState<string | null>(null)
-  const yaTiene = r.citas.find(pendiente)
+  const yaTiene = r.citas.find((c) => pendiente(c))
 
   async function pedir() {
     if (!elegido || !motivo) return
