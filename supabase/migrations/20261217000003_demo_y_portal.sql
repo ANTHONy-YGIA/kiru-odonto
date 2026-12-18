@@ -192,7 +192,7 @@ begin
   select consultorio_id into c from public.perfiles where id = uid;
   if c is not null then return c; end if;
   insert into public.consultorios (nombre, ciudad, direccion, whatsapp, es_demo)
-  values ('Bio Salud-Oral', 'Juliaca, Puno', 'Jr. Ilave 315, Juliaca', '', true)
+  values ('Bio Salud-Oral', 'Juliaca, Puno', 'Jr. Ilave 315', '', true)
   returning id into c;
   insert into public.perfiles (id, consultorio_id, nombre, rol) values (uid, c, 'Dr. Javier', 'doctor');
   perform private.sembrar_demo(c);

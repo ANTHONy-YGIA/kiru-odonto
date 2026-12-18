@@ -21,10 +21,17 @@ El CLAUDE.md original decía "sin backend" y "PIN 1234". Por instrucción poster
 - La plantilla de Vite trajo React 19 (no 18). Compatible con todo lo usado.
 - Hora en formato 24 h ("16:30") en toda la app. Zona horaria del consultorio: America/Lima (el seed y las RPC la usan; el navegador se asume en Perú).
 - **WhatsApp en la demo**: los celulares del seed son ficticios, así que en consultorios demo los enlaces `wa.me` se abren **sin número** (WhatsApp pide elegir el contacto). Así nunca se escribe a un desconocido. En consultorios reales se usa `wa.me/51<celular>`.
-- Dirección de demo "Jr. Ilave 315, Juliaca" es de ejemplo; cambiarla en Ajustes.
+- Dirección de demo "Jr. Ilave 315" (Juliaca, Puno) es de ejemplo; cambiarla en Ajustes.
 - HashRouter para Netlify sin redirecciones.
 
 ## Pendiente / riesgos
 - **Habilitar inicio de sesión anónimo** en Supabase: Authentication → Sign In / Providers → "Allow anonymous sign-ins". Sin eso "Probar demo" falla.
 - Para producción conviene activar CAPTCHA (Turnstile) en Auth para frenar la creación masiva de usuarios anónimos, y limpiar consultorios demo antiguos (p. ej. con pg_cron).
 - El código de 4 dígitos del portal es fácil de adivinar por fuerza bruta: aceptable para demo; en producción, limitar intentos.
+
+## Verificación hecha (17/12)
+- RLS probado en SQL con dos usuarios: cada uno ve solo sus 25 pacientes; un UPDATE sobre datos ajenos afecta 0 filas.
+- Portal como `anon`: `portal_cita`, `portal_confirmar` y `portal_reprogramar` funcionan; un insert que se cruza falla con 23P01.
+- En el navegador (local): login, Hoy, Nueva cita en 3 pasos con candados, odontograma guardando en Supabase, portal del paciente.
+- Advisors de Supabase: solo avisos esperados (funciones security definer ejecutables por anon/authenticated; las del portal son públicas por diseño y validan el token, las demás validan `auth.uid()`).
+- Cuenta de prueba local (correo + contraseña) en `.env.test.local`, que no se sube a git.
