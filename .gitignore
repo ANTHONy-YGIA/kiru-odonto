@@ -28,3 +28,5 @@ dist-ssr
 .env.*
 !.env.example
 .claude/
+e2e-token.txt
+e2e-cita.txt

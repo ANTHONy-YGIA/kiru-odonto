@@ -1,5 +1,5 @@
 import { motion, useReducedMotion } from 'framer-motion'
-import { CalendarCheck2, Check, ChevronRight, Clock, MapPin, MessageCircle } from 'lucide-react'
+import { CalendarCheck2, CalendarPlus, Check, ChevronRight, Clock, LogIn, MapPin, MessageCircle, UserRound } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { IlustracionServicio } from '../components/Ilustraciones'
@@ -9,6 +9,7 @@ import { consultorioPublico } from '../data/repository'
 import { capitalizar, diaRelativo, hora } from '../lib/fechas'
 import { estadoApertura, resumenHorario } from '../lib/horario'
 import { enlaceConsultorio } from '../lib/whatsapp'
+import { useCuenta } from '../store/cuenta'
 import type { ConsultorioPublico, Horario } from '../types'
 
 const SLUG = (import.meta.env.VITE_CONSULTORIO_SLUG as string | undefined) ?? 'bio-salud-oral'
@@ -28,6 +29,14 @@ const ir = (id: string) => document.getElementById(id)?.scrollIntoView({ behavio
 export function Inicio() {
   const [c, setC] = useState<ConsultorioPublico | null | undefined>(undefined)
   const reducir = useReducedMotion()
+  const cuenta = useCuenta()
+  useEffect(() => { void cuenta.cargar() }, []) // eslint-disable-line react-hooks/exhaustive-deps
+  const esPaciente = cuenta.tipo === 'paciente'
+  // "Pedir cita": con sesión de paciente va directo a elegir horario; si no, pide iniciar sesión y vuelve ahí.
+  const rutaPedir = (inicio?: string) => {
+    const destino = `/portal/pedir${inicio ? `?inicio=${encodeURIComponent(inicio)}` : ''}`
+    return esPaciente ? destino : `/ingresar?volver=${encodeURIComponent(destino)}`
+  }
   useEffect(() => {
     const cargar = () => consultorioPublico(SLUG).then(setC).catch(() => setC(null))
     cargar()
@@ -46,13 +55,22 @@ export function Inicio() {
   return (
     <div className="min-h-dvh bg-lienzo">
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
-        <Link to="/"><Logo alto={46} /></Link>
+        <Link to="/" className="shrink-0"><span className="sm:hidden" role="img" aria-label="Bio Salud-Oral, inicio"><Logo variante="isotipo" alto={44} /></span><span className="hidden sm:block"><Logo alto={46} /></span></Link>
         <nav aria-label="Secciones" className="hidden gap-1 rounded-full bg-white p-1.5 shadow-[var(--shadow-soft)] md:flex">
           {[['servicios', 'Servicios'], ['horario', 'Horario'], ['ubicacion', 'Ubicación']].map(([id, t]) => (
             <button key={id} type="button" onClick={() => ir(id)} className="min-h-10 rounded-full px-4 font-medium text-stone-700 hover:bg-bio-50 hover:text-bio-900">{t}</button>
           ))}
         </nav>
-        <Link to="/paciente" className={`${btn.primario} hidden sm:inline-flex`}><CalendarCheck2 className="size-5" aria-hidden="true" /> Ver mi cita</Link>
+        <div className="flex items-center gap-2">
+          {esPaciente ? (
+            <Link to="/portal" className={btn.primario}><UserRound className="size-5" aria-hidden="true" /> Mi portal</Link>
+          ) : cuenta.tipo === 'personal' ? (
+            <Link to="/app/hoy" className={btn.primario}>Ir al panel</Link>
+          ) : (<>
+            <Link to="/ingresar" className={`${btn.fantasma} whitespace-nowrap`}><LogIn className="size-5" aria-hidden="true" /> Iniciar sesión</Link>
+            <span className="hidden sm:block"><Link to="/registro" className={btn.primario}>Crear cuenta</Link></span>
+          </>)}
+        </div>
       </header>
 
       <main>
@@ -65,21 +83,27 @@ export function Inicio() {
             Cuidamos tu sonrisa, de cerca y sin esperas.
           </h1>
           <p className="mx-auto mt-5 max-w-[52ch] text-lg text-stone-700">
-            Centro odontológico en {ciudad.split(',')[0]}. Pide tu cita por WhatsApp, recibe un recordatorio el día anterior y revisa tu tratamiento desde el celular.
+            Centro odontológico en {ciudad.split(',')[0]}. Pide tu cita en línea eligiendo un horario libre, recibe un recordatorio antes de tu cita y revisa tu tratamiento desde el celular.
           </p>
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
-            <a href={pedirGeneral} target="_blank" rel="noopener" className={`${btn.menta} min-h-14 text-lg`}>
-              <MessageCircle className="size-5" aria-hidden="true" /> Pedir cita por WhatsApp
-            </a>
-            <Link to="/paciente" className={`${btn.secundario} min-h-14 text-lg`}><CalendarCheck2 className="size-5" aria-hidden="true" /> Ver mi cita</Link>
+            <Link to={rutaPedir()} className={`${btn.menta} min-h-14 text-lg`}>
+              <CalendarPlus className="size-5" aria-hidden="true" /> Pedir cita
+            </Link>
+            {esPaciente
+              ? <Link to="/portal" className={`${btn.secundario} min-h-14 text-lg`}><CalendarCheck2 className="size-5" aria-hidden="true" /> Mis citas</Link>
+              : <Link to="/registro" className={`${btn.secundario} min-h-14 text-lg`}>Crear cuenta</Link>}
           </div>
+          <p className="mt-4 text-stone-700">
+            ¿Prefieres escribirnos? <a href={pedirGeneral} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center gap-1 font-semibold text-bio-700 underline underline-offset-2">
+              <MessageCircle className="size-4" aria-hidden="true" /> WhatsApp {c?.whatsapp ? `+${c.whatsapp.replace(/^51/, '51 ').replace(/(\d{3})(\d{3})(\d{3})$/, '$1 $2 $3')}` : ''}</a>
+          </p>
 
           {/* Escena: horarios libres en vivo + ejemplo de cita + ejemplo de recordatorio */}
           <motion.div className="mt-12 grid items-start gap-4 text-left lg:grid-cols-[1fr_1.15fr_1fr]"
             initial="hidden" animate="show" variants={{ hidden: {}, show: { transition: { staggerChildren: 0.08 } } }}>
             <motion.article variants={aparecer} className="order-2 rounded-[28px] bg-white p-5 shadow-[var(--shadow-soft)] lg:order-1 lg:mt-10">
-              <p className="text-sm font-semibold text-stone-600">Así ves tu cita en “Ver mi cita”</p>
-              <p className="mt-2 font-display text-3xl leading-tight font-semibold">Vie 19 dic<br />10:30</p>
+              <p className="text-sm font-semibold text-stone-600">Así verás tu cita en tu portal</p>
+              <p className="mt-2 font-display text-3xl leading-tight font-semibold">Martes<br />10:30</p>
               <p className="text-stone-600">Limpieza dental</p>
               <p className="mt-2 inline-flex items-center gap-1.5 text-sm font-semibold text-bio-700"><Check className="size-4" aria-hidden="true" /> Asistencia confirmada</p>
               <p className="mt-3 text-xs text-stone-600">Ejemplo ilustrativo</p>
@@ -96,25 +120,28 @@ export function Inicio() {
                   const d = new Date(iso)
                   return (
                     <li key={iso}>
-                      <a href={wa(`Hola, quisiera una cita ${diaRelativo(d)} a las ${hora(d)} en Bio Salud-Oral.`)} target="_blank" rel="noopener"
+                      <Link to={rutaPedir(iso)}
                         className="group flex min-h-13 items-center gap-3 rounded-2xl px-2 py-2 hover:bg-bio-50">
                         <span className="w-24 text-sm text-stone-600">{capitalizar(diaRelativo(d).split(' ').slice(0, 2).join(' '))}</span>
                         <span className="flex-1 font-display text-xl font-semibold tabular-nums">{hora(d)}</span>
                         <span className="inline-flex items-center gap-1 text-sm font-semibold text-bio-700">Pedir <ChevronRight className="size-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" /></span>
-                      </a>
+                      </Link>
                     </li>
                   )
                 })}
                 {c?.libres.length === 0 && <li className="py-4 text-stone-600">No quedan horarios libres esta semana. Escríbenos y te avisamos si se libera uno.</li>}
                 {c === null && <li className="py-4 text-stone-600">No pudimos cargar los horarios. Escríbenos por WhatsApp y te ayudamos.</li>}
               </ul>
-              <p className="mt-3 border-t border-dashed border-bio-100 pt-3 text-xs text-stone-600">Salen de la agenda del consultorio. Al tocar uno, se abre WhatsApp con ese horario.</p>
+              <p className="mt-3 border-t border-dashed border-bio-100 pt-3 text-xs text-stone-600">Salen de la agenda del consultorio. Toca uno para pedir tu cita en ese horario.</p>
             </motion.section>
 
             <motion.article variants={aparecer} className="order-3 rounded-[28px] bg-white p-4 shadow-[var(--shadow-soft)] lg:mt-16">
-              <p className="mb-2 text-sm font-semibold text-stone-600">Te recordamos tu cita por WhatsApp</p>
-              <p className="rounded-2xl rounded-bl-md bg-[#e7f8ee] p-3 text-sm">Hola Rosa, le recordamos su cita de mañana a las 10:30 en Bio Salud-Oral. Su código para “Ver mi cita” es 4821.</p>
-              <p className="mt-2 ml-10 rounded-2xl rounded-br-md bg-white p-3 text-sm ring-1 ring-bio-100">¡Confirmo, gracias!</p>
+              <p className="mb-2 text-sm font-semibold text-stone-600">Te recordamos tu cita por correo y notificación</p>
+              <p className="rounded-2xl bg-lienzo p-3 text-sm">Hola, te recordamos tu cita de mañana a las 10:30 en Bio Salud-Oral. ¿Asistirás?</p>
+              <p className="mt-3 flex gap-2" aria-hidden="true">
+                <span className="rounded-full bg-bio-900 px-4 py-2 text-sm font-semibold text-white">Asistiré</span>
+                <span className="rounded-full px-4 py-2 text-sm font-semibold text-coral-700 ring-2 ring-coral-200">No podré ir</span>
+              </p>
               <p className="mt-3 text-xs text-stone-600">Ejemplo ilustrativo</p>
             </motion.article>
           </motion.div>

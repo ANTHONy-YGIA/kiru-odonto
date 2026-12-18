@@ -4,7 +4,13 @@ import { AppLayout, Mas } from './components/AppLayout'
 import { Cargando, Toasts } from './components/ui'
 import { Inicio } from './pages/Inicio'
 
-const Paciente = lazy(() => import('./pages/Paciente').then((m) => ({ default: m.Paciente })))
+const Ingresar = lazy(() => import('./pages/Cuenta').then((m) => ({ default: m.Ingresar })))
+const Registro = lazy(() => import('./pages/Cuenta').then((m) => ({ default: m.Registro })))
+const PortalPaciente = lazy(() => import('./pages/PortalPaciente').then((m) => ({ default: m.PortalPaciente })))
+const MisCitas = lazy(() => import('./pages/PortalPaciente').then((m) => ({ default: m.MisCitas })))
+const PedirCita = lazy(() => import('./pages/PortalPaciente').then((m) => ({ default: m.PedirCita })))
+const MiSalud = lazy(() => import('./pages/PortalPaciente').then((m) => ({ default: m.MiSalud })))
+const Respuesta = lazy(() => import('./pages/Respuesta').then((m) => ({ default: m.Respuesta })))
 const Consultorio = lazy(() => import('./pages/Consultorio').then((m) => ({ default: m.Consultorio })))
 const CambiarClave = lazy(() => import('./pages/Consultorio').then((m) => ({ default: m.CambiarClave })))
 const Demo = lazy(() => import('./pages/Demo').then((m) => ({ default: m.Demo })))
@@ -17,7 +23,6 @@ const Confirmaciones = lazy(() => import('./pages/Confirmaciones').then((m) => (
 const Espera = lazy(() => import('./pages/Espera').then((m) => ({ default: m.Espera })))
 const Recall = lazy(() => import('./pages/Recall').then((m) => ({ default: m.Recall })))
 const Ajustes = lazy(() => import('./pages/Ajustes').then((m) => ({ default: m.Ajustes })))
-const Portal = lazy(() => import('./pages/Portal').then((m) => ({ default: m.Portal })))
 
 function ScrollArriba() {
   const { pathname } = useLocation()
@@ -25,10 +30,10 @@ function ScrollArriba() {
   return null
 }
 
-// Enlaces antiguos (/acceso y /acceso?rol=paciente) siguen funcionando.
+// Enlaces antiguos (/acceso, /acceso?rol=paciente, /paciente, /p/:token) llevan a la entrada correcta.
 function AccesoAntiguo() {
   const [p] = useSearchParams()
-  return <Navigate to={p.get('rol') === 'paciente' ? '/paciente' : '/consultorio'} replace />
+  return <Navigate to={p.get('rol') === 'paciente' ? '/ingresar' : '/consultorio'} replace />
 }
 
 export default function App() {
@@ -38,12 +43,20 @@ export default function App() {
       <Suspense fallback={<div className="mx-auto max-w-3xl p-6"><Cargando /></div>}>
         <Routes>
           <Route path="/" element={<Inicio />} />
-          <Route path="/paciente" element={<Paciente />} />
+          <Route path="/ingresar" element={<Ingresar />} />
+          <Route path="/registro" element={<Registro />} />
+          <Route path="/portal" element={<PortalPaciente />}>
+            <Route index element={<MisCitas />} />
+            <Route path="pedir" element={<PedirCita />} />
+            <Route path="salud" element={<MiSalud />} />
+          </Route>
+          <Route path="/respuesta/:token" element={<Respuesta />} />
+          <Route path="/paciente" element={<Navigate to="/ingresar" replace />} />
+          <Route path="/p/:token" element={<Navigate to="/ingresar" replace />} />
           <Route path="/consultorio" element={<Consultorio />} />
           <Route path="/consultorio/clave" element={<CambiarClave />} />
           <Route path="/demo" element={<Demo />} />
           <Route path="/acceso" element={<AccesoAntiguo />} />
-          <Route path="/p/:token" element={<Portal />} />
           <Route path="/app" element={<AppLayout />}>
             <Route index element={<Navigate to="hoy" replace />} />
             <Route path="hoy" element={<Hoy />} />

@@ -10,14 +10,14 @@ export function enlaceWhatsApp(celular: string, texto: string, demo: boolean) {
   return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`
 }
 
-export const enlacePortal = (token: string) => `${window.location.origin}/#/p/${token}`
+export const enlaceRespuesta = (token: string) => `${window.location.origin}/#/respuesta/${token}`
 
-export function mensajeRecordatorio(c: Cita, consultorio: Consultorio) {
+/** Mensaje manual por WhatsApp (opción secundaria): enlace de respuesta de un solo uso, sin iniciar sesión. */
+export function mensajeRecordatorio(c: Cita, consultorio: Consultorio, token?: string) {
   const nombre = c.paciente?.nombres.split(' ')[0] ?? ''
   return `Hola ${nombre}, le saluda ${consultorio.nombre}. Le recordamos su cita de ${c.motivo.toLowerCase()} ${diaRelativo(c.inicio)} a las ${hora(c.inicio)}.\n` +
-    `Dirección: ${consultorio.direccion}.\n` +
-    `Confirme o reprograme aquí: ${enlacePortal(c.token)}\n` +
-    (c.paciente?.codigo_acceso ? `También puede entrar en "Ver mi cita" con su DNI y el código ${c.paciente.codigo_acceso}.\n` : '') +
+    `Dirección: ${[consultorio.direccion, consultorio.ciudad].filter(Boolean).join(', ')}.\n` +
+    (token ? `Confirme o avísenos si no podrá venir aquí: ${enlaceRespuesta(token)}\n` : '') +
     '¡Le esperamos!'
 }
 

@@ -119,7 +119,54 @@ Las capturas citadas están en [`docs/capturas/`](capturas/) (móvil 390×844 y 
 | Ilustraciones SVG propias (servicios, estados vacíos, pasos del paciente), con la paleta del logo y sin fotos de stock. | Nielsen #8; identidad. Un estado vacío invita a actuar. | Portada, "Ver mi cita", estados vacíos. |
 | **Skeletons** con la forma del contenido que viene, en lugar de un spinner genérico. | Nielsen #1 (el usuario ve que algo carga y qué forma tendrá). | Hoy, Reportes, portada (horarios libres). |
 
+## 9. Fase 6: flujo real paciente ↔ consultorio
+
+### Entrada y cuenta del paciente
+| Decisión de diseño | Principio | Dónde se ve en la app |
+|---|---|---|
+| Un solo sitio conectado. "Pedir cita" lleva a iniciar sesión si hace falta y **vuelve directo a elegir horario** (también si se toca un horario libre de la portada, que queda preseleccionado). | Nielsen #7 (eficiencia) y #3 (control). Norman: el camino no se rompe al autenticarse. | Portada → `/ingresar?volver=/portal/pedir` (`*-01`, `*-02`). |
+| La cabecera cambia según la sesión: "Iniciar sesión" / "Crear cuenta", o "Mi portal". El acceso del personal queda como enlace discreto al pie. | Nielsen #1 (estado del sistema); arquitectura de información por rol. | Portada. |
+| Ejemplos genéricos, sin nombres ni códigos reales ("Hola, te recordamos tu cita de mañana…"). | Privacidad; Nielsen #2. | Portada. |
+| Registro con validación junto a cada campo ("El DNI tiene 8 dígitos."). Al enviar, el foco va al primer campo con error. Consentimiento de la Ley 29733 obligatorio, con texto en lenguaje simple. | **Prevención de errores** (Nielsen #5); **errores claros** (#9; WCAG 3.3.1, 3.3.3); WCAG 3.3.2 (etiquetas e instrucciones). | `/registro` (`*-02b-crear-cuenta`). |
+| Correo verificado obligatorio antes de pedir citas: pantalla "Revisa tu correo" con reenvío (espera de 60 s visible) y aviso de revisar spam. | Nielsen #1 y #9. Seguridad: evita cuentas falsas. | Registro → verificación. |
+| Mostrar u ocultar la contraseña con un botón de 44 px que anuncia su estado (`aria-pressed`). | WCAG 3.3.8 (autenticación accesible: se puede pegar y ver lo escrito); 2.5.8. | Iniciar sesión, Crear cuenta. |
+
+### Portal del paciente
+| Decisión de diseño | Principio | Dónde se ve en la app |
+|---|---|---|
+| Tres secciones claras: **Mis citas**, **Pedir cita**, **Mi salud**, en pestañas de 48 px. | Arquitectura de información; Nielsen #6; WCAG 2.5.8. | `/portal` (`*-18`, `*-19`, `*-20`). |
+| Pedir cita: motivo en chips → día → **solo horarios libres reales** (los ocupados no aparecen) → **"Revisa y confirma"** antes de enviar. Queda "Por confirmar". | **Prevención de errores** (Nielsen #5; Norman: restricciones); **confirmación antes de acciones importantes**. | `*-18-portal-pedir-cita`. |
+| Si un día no tiene horarios, el selector salta solo al siguiente día con espacio (hasta que el paciente elige un día a mano). | Nielsen #7; evita el "callejón sin salida" (lo detectó la prueba E2E de noche). | Pedir cita, Cambiar horario. |
+| Cancelar pide confirmación y dice cuántas cancelaciones quedan en el mes. Si ya no quedan, ofrece escribir al consultorio. | Nielsen #5 y #9; transparencia de las reglas. | Mis citas → Cancelar cita. |
+| **Anti-abuso con reglas visibles**: una sola cita pendiente ("Ya tienes una cita pendiente… puedes cambiarla o cancelarla") y un máximo de 2 cancelaciones al mes. Ambas se validan en la base de datos, no solo en la pantalla. | Nielsen #9 (mensaje que dice qué hacer); seguridad. | Pedir cita, Cancelar. |
+| **Mi salud** en lenguaje simple: "Muela de abajo, lado izquierdo (pieza 36): Caries (una picadura) en la parte de arriba. Hay que curarla", con el dibujo de la pieza. Plan con barra de progreso e indicaciones. | Nielsen #2; WCAG 3.1.5 (nivel de lectura). | `*-20-portal-mi-salud`. |
+| Invitación a **instalar la app** y **activar avisos** solo donde el navegador lo permite, con instrucciones para iPhone y para avisos bloqueados. | Nielsen #10 (ayuda en contexto). | Mis citas. |
+
+### Recordatorios automáticos
+| Decisión de diseño | Principio | Dónde se ve en la app |
+|---|---|---|
+| El consultorio **no envía nada a mano**: 24 h antes y la mañana de la cita sale un correo (y una notificación push si la app está instalada) con **"Asistiré" / "No podré ir"**. | Reduce el olvido, que es la causa del ausentismo; Nielsen #7. | Correo y notificación. |
+| El botón del correo abre una página que **pide un toque de confirmación** (no responde solo al abrir el enlace). Así los antivirus de correo que abren enlaces no pueden confirmar ni cancelar por el paciente. Token de **un solo uso**. | Prevención de errores; seguridad. | `/respuesta/:token` (`*-21-respuesta-recordatorio`). |
+| "No podré ir" **libera el horario al instante** y lo dice ("el horario se liberó para otra persona"). | Nielsen #1. | Respuesta. |
+| WhatsApp queda como **opción secundaria** (botón fantasma "WhatsApp (opcional)"), con un enlace de respuesta de un solo uso. | Jerarquía visual (Nielsen #8). | Confirmaciones. |
+
+### Panel del consultorio
+| Decisión de diseño | Principio | Dónde se ve en la app |
+|---|---|---|
+| **Confirmaciones** muestra el estado automático de cada cita: chips por canal ("Correo (24 h antes): enviado 21:30", "no enviado: el paciente no tiene correo") y la respuesta ("Respondió 'Asistiré' a las 22:30" / "Sin respuesta todavía"), más un resumen con contadores. | Nielsen #1 (visibilidad del estado); color + ícono + texto (WCAG 1.4.1). | `*-11-confirmaciones`. |
+| La respuesta del paciente aparece **en vivo** (Supabase Realtime) en Confirmaciones y en la Agenda, sin recargar. | Nielsen #1. | Verificado en la prueba E2E (`docs/capturas/e2e/5-…`). |
+| "No podrá venir" pide confirmación; "Confirmó por teléfono" ofrece **Deshacer**. | Nielsen #3 y #5. | Confirmaciones. |
+| **Cita por llamada o mensaje**: botón visible en la Agenda que abre el mismo flujo de 3 pasos, con la pista "¿Te llamó o escribió?…". El registro rápido acepta correo para los recordatorios. | Nielsen #7; consistencia (#4). | Agenda, Nueva cita. |
+| **Bloquear paciente**: diálogo de confirmación que explica las consecuencias ("no podrá pedir, cambiar ni confirmar citas desde la web; sus citas actuales se mantienen"), con motivo opcional y "Desbloquear" a un toque. | Confirmación antes de acciones importantes; Nielsen #3. | Ficha → Datos y alertas. |
+| La ficha indica si el paciente tiene cuenta y cómo se vincula ("si la crea con este mismo DNI y celular, se vincula a esta ficha"). | Nielsen #1 y #10. | Ficha → Datos y alertas. |
+
+### Seguridad que también es usabilidad
+- **Roles**: todo registro web es de paciente. El personal no puede cambiar su propio rol: se revocaron los permisos de escritura sobre `perfiles` y un trigger lo impide. Un paciente solo ve sus datos, siempre a través de funciones que validan su cuenta.
+- **Vinculación por DNI sin suplantación**: si la ficha ya tiene celular, debe coincidir. Si no coincide, el mensaje lo explica y dice qué hacer ("Comunícate con el consultorio para vincularla").
+
 ### Resultados de las auditorías
+- **Fase 6 (18/12/2026)**: axe-core (WCAG 2.0/2.1/2.2 A y AA) sobre 23 pantallas × 2 tamaños, incluidas iniciar sesión, crear cuenta, portal (pedir cita, mis citas, mi salud) y respuesta al recordatorio: **0 violaciones**. Todos los objetivos táctiles nuevos miden 44–56 px.
+  - **Prueba E2E** (`scripts/e2e-flujo.mjs`, contra Supabase real): portada → "Pedir cita" → iniciar sesión → vuelve a elegir horario → cita "Por confirmar" → la Edge Function genera el recordatorio de 24 h → "Sí, asistiré" desde el enlace, sin sesión → el panel del doctor muestra "Respondió 'Asistiré'" **sin recargar** → el enlace no se puede reutilizar → agenda y portal muestran "Confirmada". Capturas en `docs/capturas/e2e/`.
 - **Fase 5 (18/12/2026)**: axe-core con etiquetas WCAG 2.0/2.1/2.2 A y AA (`npm run auditoria`) sobre 19 pantallas × 2 tamaños = 38 estados: **0 violaciones**. Detalle en `docs/axe-resultados.json`.
   - Problemas encontrados y corregidos en el rediseño:
     - Texto gris sobre el fondo verde claro con contraste 4.41:1 (se subió a gris 600).

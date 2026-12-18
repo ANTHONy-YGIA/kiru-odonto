@@ -1,10 +1,11 @@
 import { addDays, addWeeks, isSameDay, startOfDay, startOfWeek } from 'date-fns'
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Phone } from 'lucide-react'
 import { useState } from 'react'
 import { DetalleCita } from '../components/DetalleCita'
 import { ESTADOS } from '../components/EstadoCita'
 import { Timeline } from '../components/Timeline'
-import { Cargando, EncabezadoPagina } from '../components/ui'
+import { btn, Cargando, EncabezadoPagina } from '../components/ui'
+import { abrirNuevaCita } from '../components/AppLayout'
 import { listarCitas } from '../data/repository'
 import { capitalizar, fechaCorta, fechaLarga, hora } from '../lib/fechas'
 import { useDatos } from '../lib/useDatos'
@@ -29,7 +30,8 @@ export function Agenda() {
 
   return (
     <div>
-      <EncabezadoPagina titulo="Agenda" subtitulo={titulo} accion={
+      <EncabezadoPagina titulo="Agenda" subtitulo={titulo} accion={<div className="flex flex-wrap items-center gap-2">
+        <button type="button" className={btn.secundario} onClick={() => abrirNuevaCita()}><Phone className="size-5" aria-hidden="true" /> Cita por llamada o mensaje</button>
         <div role="group" aria-label="Vista" className="grid grid-cols-2 gap-1 rounded-xl bg-stone-200/70 p-1">
           {(['dia', 'semana'] as const).map((v) => (
             <button key={v} type="button" aria-pressed={vista === v} onClick={() => setVista(v)}
@@ -38,7 +40,7 @@ export function Agenda() {
             </button>
           ))}
         </div>
-      } />
+      </div>} />
 
       <div className="mb-4 flex items-center gap-2">
         <button type="button" onClick={() => mover(-1)} className="grid size-12 place-items-center rounded-xl border border-bio-100 bg-white" aria-label={vista === 'dia' ? 'Día anterior' : 'Semana anterior'}>

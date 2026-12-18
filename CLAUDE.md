@@ -42,10 +42,24 @@ Es el proyecto final del curso **Interacción Humano Computador (UNAP)**. La rú
 - Si está disponible la skill `frontend-design`, úsala para la dirección visual.
 
 ## Roles y acceso
-- **Personal (login real, SIN registro público)** en `/consultorio`: Supabase Auth con correo + contraseña. La cuenta del doctor se crea desde Supabase y se vincula con `private.vincular_doctor(email, nombre)` (ver `docs/crear-cuenta-doctor.md`). El doctor invita a su asistente en **Ajustes → Equipo** (Edge Function `invitar-asistente`: crea la cuenta con contraseña temporal; `perfiles.debe_cambiar_clave` obliga a cambiarla en `/consultorio/clave`). `quitar_asistente()` le quita el acceso.
-- **Demo para evaluadores** en `/demo` (ruta **no enlazada** desde ninguna parte): inicio de sesión **anónimo** + `crear_consultorio_demo()`, que clona el seed (`private.sembrar_demo`, 30 días hacia atrás y 7 hacia adelante) en un consultorio demo propio. Banner fijo "Modo demostración · datos ficticios". **"Restablecer demo"** (Ajustes) llama a `restablecer_demo()`.
-- **Página pública** (`/`): datos del consultorio real (slug `bio-salud-oral`, `VITE_CONSULTORIO_SLUG`) vía RPC pública `consultorio_publico(slug)`: identidad, horario configurado y próximos horarios libres en vivo.
-- **Paciente (sin cuenta)**: entra por enlace con el **token único de su cita** (`/p/:token`) o con DNI + código de 4 dígitos (`portal_acceso`). Confirmar y reprogramar son RPC `security definer` que validan el token (`portal_cita`, `portal_confirmar`, `portal_horarios_libres`, `portal_reprogramar`); el cambio llega a la agenda por **Supabase Realtime**. También se abre WhatsApp hacia el consultorio.
+- **Todo registro desde la web crea SIEMPRE un paciente.** Nadie puede darse rol de personal: se revocaron insert/update/delete sobre `perfiles` (salvo `nombre`) y el trigger `perfiles_proteger` impide cambiar `rol` o `consultorio_id` desde la app.
+- **Paciente** (`/registro`, `/ingresar`, `/portal`):
+  - Se registra con nombre, DNI, celular, correo, contraseña y consentimiento (Ley 29733), que viajan como metadatos de Auth. **Correo verificado obligatorio**: flujo PKCE, el enlace vuelve con `?code=` y se procesa en `main.tsx`.
+  - Al entrar, `paciente_vincular()` crea su ficha o la une a la que ya registró el consultorio con el mismo DNI (si la ficha tiene celular, debe coincidir).
+  - Las cuentas de paciente viven en `cuentas_paciente`, **no** en `perfiles`.
+  - Solo ve sus datos mediante RPC `security definer`: `paciente_resumen`, `paciente_pedir_cita`, `paciente_confirmar`, `paciente_cancelar`, `paciente_reprogramar`, `paciente_horarios_libres`.
+  - **Anti-abuso** en la base: máximo 1 cita futura pendiente, máximo 2 cancelaciones al mes, y `pacientes.bloqueado` (el doctor usa "Bloquear paciente" en la ficha).
+  - Ya **no existe** el acceso por DNI + código ni el portal por token de cita.
+- **Personal** (`/consultorio`, panel `/app/*`):
+  - Doctor (rol dueño, `doctor`): se crea una sola vez a mano con `private.vincular_doctor(email, nombre)` (ver `docs/crear-cuenta-doctor.md`).
+  - Asistentes: los invita el doctor en Ajustes → Equipo (Edge Function `invitar-asistente`, contraseña temporal que se cambia en `/consultorio/clave`).
+- **Demo para evaluadores** en `/demo` (no enlazada): sesión anónima + `crear_consultorio_demo()`, que siembra 30 días de historia y estados de recordatorio de ejemplo. Banner "Modo demostración · datos ficticios". **Nunca se envían correos desde consultorios demo.**
+- **Recordatorios automáticos**: el consultorio no envía nada a mano.
+  - pg_cron (cada 15 min) llama a la Edge Function `enviar-recordatorios`, que usa `preparar_recordatorios()`: 24 h antes y la mañana de la cita (desde las 7:00, hora de Lima).
+  - Envía un correo por **SMTP de Brevo** (secrets `BREVO_SMTP_USER`, `BREVO_SMTP_KEY`, `REMITENTE`; puerto 465) y un **Web Push** (claves VAPID en Supabase Vault; `public/sw-push.js`).
+  - Los botones "Asistiré" / "No podré ir" llevan un **token de un solo uso** (`respuesta_tokens`) a `/respuesta/:token`, que pide un toque de confirmación. El estado queda en `recordatorios` y se ve en vivo en Confirmaciones.
+  - Configuración: `docs/configurar-correo.md`. WhatsApp manual (con enlace de respuesta) es solo una opción secundaria.
+- **Página pública** (`/`): datos reales del consultorio `bio-salud-oral` (Jr. Santa Rosa esq. Jr. Paso Alegre, Juliaca; WhatsApp 51948873381; mapa `-15.481975,-70.116665`) vía `consultorio_publico(slug)`.
 
 ## Estados de cita (siempre color + ícono + texto, nunca solo color)
 | Estado | Color | Significado |
@@ -60,7 +74,9 @@ Es el proyecto final del curso **Interacción Humano Computador (UNAP)**. La rú
 ## Mapa de rutas (arquitectura de información)
 ```
 /                     Página pública de Bio Salud-Oral: hero, horarios libres en vivo, servicios, horario, mapa, "Pedir cita por WhatsApp", "Ver mi cita"
-/paciente             "Ver mi cita": 3 pasos ilustrados + DNI y código de 4 dígitos (el código llega en el recordatorio)
+/ingresar · /registro Cuenta del paciente (vuelve a ?volver= tras iniciar sesión). Verificación de correo obligatoria
+/portal               Portal del paciente: [Mis citas] /portal/pedir [Pedir cita] /portal/salud [Mi salud]
+/respuesta/:token     Respuesta al recordatorio ("Asistiré" / "No podré ir"), sin sesión, token de un solo uso
 /consultorio          Acceso del personal (correo + contraseña). /consultorio/clave: cambiar contraseña temporal
 /demo                 Demo anónima para evaluadores (no enlazada)
 /app/hoy              Inicio del consultorio (siguiente paciente, indicadores, mini gráfico, agenda del día)
@@ -72,7 +88,7 @@ Es el proyecto final del curso **Interacción Humano Computador (UNAP)**. La rú
 /app/pacientes        Directorio + buscador
 /app/pacientes/:id    Ficha: [Odontograma] [Evolución] [Plan de tratamiento] [Datos y alertas]
 /app/ajustes          Datos del consultorio (dirección, WhatsApp, mapa), horario, Equipo, Restablecer demo
-/p/:token             Portal del paciente: [Mi cita] [Mi tratamiento] [Indicaciones]
+/app/confirmaciones   (estado automático de cada recordatorio: enviado, confirmado, sin respuesta)
 ```
 Navegación consultorio: **barra inferior flotante en móvil** (Hoy, Agenda, Pacientes, Más) y **barra superior en píldoras en ≥1024 px** (Reportes y Confirmaciones visibles desde 1280 px). Botón flotante "+ Nueva cita" en la zona del pulgar.
 
@@ -108,6 +124,10 @@ Navegación consultorio: **barra inferior flotante en móvil** (Hoy, Agenda, Pac
 16. **Capturas para el informe** con Playwright en `docs/capturas/` (móvil 390×844 y escritorio 1440×900) de: landing, acceso, hoy, agenda (con horario bloqueado visible), nueva cita, pacientes, ficha con odontograma, confirmaciones, lista de espera, recall, portal del paciente.
 17. `docs/decisiones-ux.md`: tabla "Decisión de diseño → principio (Norman/Nielsen/WCAG) → dónde se ve en la app". Será insumo del informe.
 
+### Fase 6 — Flujo real paciente ↔ consultorio (hecha)
+22. Cuentas de paciente, portal, anti-abuso, bloqueo, recordatorios automáticos (correo + push) y panel con confirmaciones en vivo.
+23. Prueba E2E: `node scripts/e2e-flujo.mjs` (necesita `.env.test.local` con cuentas de prueba; ver el encabezado del script).
+
 ### Fase 5 — Sistema propio de Bio Salud-Oral (hecha)
 18. Rebranding a Bio Salud-Oral con el logo definitivo; KiruOdonto solo como firma.
 19. Entrada por rol: `/`, `/paciente`, `/consultorio`, `/demo` (no enlazada). Sin registro público; invitación de asistentes desde Ajustes.
@@ -128,4 +148,4 @@ Navegación consultorio: **barra inferior flotante en móvil** (Hoy, Agenda, Pac
 - Al terminar cada fase: despliega, comparte la URL y un resumen breve de lo hecho y lo pendiente.
 
 ## Fuera de alcance ahora
-Pagos/precios, facturación, notificaciones push, radiografías e imágenes, recuperación de contraseña por correo (requiere SMTP propio), el informe (se hace después, en otra etapa).
+Pagos/precios, facturación, radiografías e imágenes, recuperación de contraseña desde la web (por ahora desde Supabase), WhatsApp por API, el informe (se hace después, en otra etapa).

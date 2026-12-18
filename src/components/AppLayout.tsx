@@ -4,7 +4,7 @@ import {
 } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, NavLink, Navigate, useLocation, useNavigate, useOutlet } from 'react-router-dom'
-import { cerrarSesion } from '../data/repository'
+import { cerrarSesion, tipoCuenta } from '../data/repository'
 import { useSesion } from '../store/session'
 import { Isotipo, Logo } from './Logo'
 import { NuevaCita } from './NuevaCita'
@@ -159,6 +159,9 @@ export function AppLayout() {
 }
 
 function SinConsultorio({ onSalir }: { onSalir: () => void }) {
+  const navigate = useNavigate()
+  // Un paciente que entra por error al panel va a su portal.
+  useEffect(() => { void tipoCuenta().then(({ tipo }) => { if (tipo === 'paciente') navigate('/portal', { replace: true }) }) }, [navigate])
   return (
     <main className="mx-auto flex min-h-dvh max-w-md flex-col items-start justify-center gap-4 px-6">
       <Logo alto={52} />

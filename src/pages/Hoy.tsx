@@ -12,8 +12,8 @@ import { Contador, Esqueleto, tarjeta } from '../components/ui'
 import { listarCitas, marcarRecordatorio } from '../data/repository'
 import { asistencia, citasPorDia, diasHabiles, ocupacionDia } from '../lib/estadisticas'
 import { capitalizar, fechaLarga, hora } from '../lib/fechas'
+import { recordarPorWhatsApp } from '../lib/recordar'
 import { useDatos } from '../lib/useDatos'
-import { enlaceWhatsApp, mensajeRecordatorio } from '../lib/whatsapp'
 import { toast, toastError, useSesion } from '../store/session'
 import type { Cita } from '../types'
 
@@ -65,8 +65,7 @@ export function Hoy() {
 
   function recordar() {
     if (!siguiente || !consultorio) return
-    window.open(enlaceWhatsApp(siguiente.paciente?.celular ?? '', mensajeRecordatorio(siguiente, consultorio), consultorio.es_demo), '_blank', 'noopener')
-    marcarRecordatorio(siguiente.id).then(() => { toast('Recordatorio enviado por WhatsApp'); avisarCambios() }).catch(toastError)
+    recordarPorWhatsApp(siguiente, consultorio).then(() => marcarRecordatorio(siguiente.id)).then(() => { toast('Recordatorio abierto en WhatsApp'); avisarCambios() }).catch(toastError)
   }
 
   const indicadores = [

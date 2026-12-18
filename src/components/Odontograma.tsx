@@ -45,7 +45,7 @@ function estadoPorDefecto(t: TipoHallazgo, elegido: EstadoHallazgo): EstadoHalla
 
 const cuadrante = (n: number) => Math.floor(n / 10)
 const superior = (n: number) => cuadrante(n) <= 2
-const tipoPieza = (n: number) => { const d = n % 10; return d <= 2 ? 'incisivo' : d === 3 ? 'canino' : d <= 5 ? 'premolar' : 'molar' }
+export const tipoPieza = (n: number) => { const d = n % 10; return d <= 2 ? 'incisivo' : d === 3 ? 'canino' : d <= 5 ? 'premolar' : 'molar' }
 const LADO: Record<number, string> = { 1: 'superior derecho', 2: 'superior izquierdo', 3: 'inferior izquierdo', 4: 'inferior derecho' }
 
 type Pos = 'arriba' | 'abajo' | 'izq' | 'der' | 'centro'
@@ -76,7 +76,7 @@ const FORMAS = {
   molar: { corona: 'M3 8 Q7 1 13 4 Q20 0 27 4 Q33 1 37 8 L36 28 Q20 34 4 28 Z', raices: ['M6 29 L10 62 Q12.5 65 15 62 L18 31 Z', 'M22 31 L25 62 Q27.5 65 30 62 L34 29 Z'], canales: ['M11 33 L12 60', 'M29 33 L28 60'] },
 }
 
-function Diente({ n, hs, ancho }: { n: number; hs: Hallazgo[]; ancho: number }) {
+export function Diente({ n, hs, ancho }: { n: number; hs: Hallazgo[]; ancho: number }) {
   const f = FORMAS[tipoPieza(n)]
   const entero = (t: TipoHallazgo) => hs.find((h) => h.tipo === t && h.cara === null)
   const col = (h?: Hallazgo) => (h?.estado === 'realizado' ? AZUL : ROJO)

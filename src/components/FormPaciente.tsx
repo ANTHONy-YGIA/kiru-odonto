@@ -17,7 +17,7 @@ export function FormPaciente({ inicial, onGuardado, onCancelar, textoBoton = 'Re
   textoBoton?: string
 }) {
   const consultorio = useSesion((s) => s.consultorio)
-  const [f, setF] = useState({ nombres: inicial?.nombres ?? '', apellidos: '', dni: inicial?.dni ?? '', celular: '', otrasAlergias: '' })
+  const [f, setF] = useState({ nombres: inicial?.nombres ?? '', apellidos: '', dni: inicial?.dni ?? '', celular: '', email: '', otrasAlergias: '' })
   const [alergias, setAlergias] = useState<string[]>([])
   const [antecedentes, setAntecedentes] = useState<string[]>([])
   const [consentimiento, setConsentimiento] = useState(false)
@@ -34,13 +34,14 @@ export function FormPaciente({ inicial, onGuardado, onCancelar, textoBoton = 'Re
     if (!f.apellidos.trim()) err.apellidos = 'Escribe los apellidos.'
     if (!/^\d{8}$/.test(f.dni)) err.dni = 'El DNI tiene 8 dígitos.'
     if (f.celular && !/^9\d{8}$/.test(f.celular)) err.celular = 'El celular tiene 9 dígitos y empieza en 9.'
+    if (f.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())) err.email = 'Escribe un correo válido o déjalo vacío.'
     if (!consentimiento) err.consentimiento = 'Sin el consentimiento no se pueden guardar sus datos.'
     setErrores(err)
     if (Object.keys(err).length || !consultorio) return
     setGuardando(true)
     try {
       const p = await crearPaciente(consultorio.id, {
-        nombres: f.nombres.trim(), apellidos: f.apellidos.trim(), dni: f.dni, celular: f.celular,
+        nombres: f.nombres.trim(), apellidos: f.apellidos.trim(), dni: f.dni, celular: f.celular, email: f.email.trim().toLowerCase(),
         alergias: [...alergias, ...separar(f.otrasAlergias)], antecedentes, consentimiento_datos: true,
       })
       toast(`Paciente registrado: ${p.nombres} ${p.apellidos}`)
@@ -76,6 +77,11 @@ export function FormPaciente({ inicial, onGuardado, onCancelar, textoBoton = 'Re
           <input id="fp-celular" className={input} value={f.celular} inputMode="tel" maxLength={9} placeholder="9XXXXXXXX" aria-invalid={!!errores.celular} aria-describedby="err-celular"
             onChange={(e) => setF({ ...f, celular: e.target.value.replace(/\D/g, '') })} />
           {err('celular')}
+        </Campo>
+        <Campo etiqueta="Correo (opcional)" id="fp-email" ayuda="Para enviarle los recordatorios automáticos de sus citas.">
+          <input id="fp-email" type="email" className={input} value={f.email} autoComplete="off" aria-invalid={!!errores.email} aria-describedby="err-email"
+            onChange={(e) => setF({ ...f, email: e.target.value })} />
+          {err('email')}
         </Campo>
       </div>
 

@@ -12,7 +12,8 @@ import { chromium } from 'playwright'
 const BASE = (process.argv[2] ?? 'http://localhost:4173').replace(/\/$/, '')
 const SALIDA = 'docs/capturas'
 mkdirSync(SALIDA, { recursive: true })
-const env = Object.fromEntries(readFileSync('.env', 'utf8').split(/\r?\n/).filter((l) => l.includes('=')).map((l) => l.split(/=(.*)/s).slice(0, 2)))
+const leerEnv = (f) => Object.fromEntries(readFileSync(f, 'utf8').split(/\r?\n/).filter((l) => l.includes('=') && !l.startsWith('#')).map((l) => l.split(/=(.*)/s).slice(0, 2)))
+const env = { ...leerEnv('.env'), ...leerEnv('.env.test.local') }
 const SUPA = env.VITE_SUPABASE_URL
 const KEY = env.VITE_SUPABASE_ANON_KEY
 
@@ -24,12 +25,36 @@ const tamanos = {
   escritorio: { viewport: { width: 1440, height: 900 }, deviceScaleFactor: 1 },
 }
 
+// Sesión del doctor de prueba (solo para preparar datos de ejemplo del paciente de prueba).
+const auth = await (await fetch(`${SUPA}/auth/v1/token?grant_type=password`, { method: 'POST', headers: { apikey: KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ email: env.TEST_DOCTOR_EMAIL, password: env.TEST_DOCTOR_PASSWORD }) })).json()
+const hd = { apikey: KEY, Authorization: `Bearer ${auth.access_token}`, 'Content-Type': 'application/json' }
+const docGet = async (ruta) => (await fetch(`${SUPA}/rest/v1/${ruta}`, { headers: hd })).json()
+const docPatch = (ruta, cuerpo) => fetch(`${SUPA}/rest/v1/${ruta}`, { method: 'PATCH', headers: hd, body: JSON.stringify(cuerpo) })
+const docPost = (ruta, cuerpo) => fetch(`${SUPA}/rest/v1/${ruta}`, { method: 'POST', headers: { ...hd, Prefer: 'return=representation' }, body: JSON.stringify(cuerpo) }).then((r) => r.json())
+const docRpc = async (fn, args) => (await fetch(`${SUPA}/rest/v1/rpc/${fn}`, { method: 'POST', headers: hd, body: JSON.stringify(args) })).json()
+const [pacPrueba] = await docGet('pacientes?select=id,consultorio_id&dni=eq.79999999')
+const [citaPrueba] = await docGet(`citas?select=id&paciente_id=eq.${pacPrueba.id}&order=created_at.desc&limit=1`)
+const prueba = { pacienteId: pacPrueba.id, citaId: citaPrueba.id }
+if ((await docGet(`odontograma_hallazgos?select=id&paciente_id=eq.${pacPrueba.id}`)).length === 0) {
+  const base = { consultorio_id: pacPrueba.consultorio_id, paciente_id: pacPrueba.id }
+  await docPost('odontograma_hallazgos', [
+    { ...base, pieza: 36, cara: 'oclusal', tipo: 'caries', estado: 'por_tratar' },
+    { ...base, pieza: 46, cara: 'oclusal', tipo: 'restauracion', estado: 'realizado' },
+    { ...base, pieza: 18, cara: null, tipo: 'ausente', estado: 'realizado' },
+  ])
+  const [plan] = await docPost('planes_tratamiento', { ...base, titulo: 'Plan de ejemplo' })
+  await docPost('plan_pasos', [
+    { consultorio_id: pacPrueba.consultorio_id, plan_id: plan.id, orden: 1, procedimiento: 'Limpieza', piezas: [], sesion_estimada: 1, estado: 'hecho' },
+    { consultorio_id: pacPrueba.consultorio_id, plan_id: plan.id, orden: 2, procedimiento: 'Resina oclusal', piezas: [36], sesion_estimada: 2, estado: 'pendiente' },
+  ])
+}
+
 const browser = await chromium.launch({ channel: 'chrome' })
 const resultados = []
 
 for (const [nombreTam, opciones] of Object.entries(tamanos)) {
   const ctx = await browser.newContext({ ...opciones, locale: 'es-PE', timezoneId: 'America/Lima', reducedMotion: 'reduce' })
-  const page = await ctx.newPage()
+  let page = await ctx.newPage()
   await page.clock.setFixedTime(RELOJ)
   const errores = []
   page.on('pageerror', (e) => errores.push(String(e)))
@@ -62,9 +87,12 @@ for (const [nombreTam, opciones] of Object.entries(tamanos)) {
   await page.getByRole('heading', { level: 1 }).waitFor()
   await page.getByText('Pedir', { exact: false }).first().waitFor()
   await capturar('01-inicio')
-  await page.goto(`${BASE}/#/paciente`)
-  await page.getByRole('button', { name: 'Ver mi cita' }).waitFor()
-  await capturar('02-acceso-paciente')
+  await page.goto(`${BASE}/#/ingresar`)
+  await page.getByRole('heading', { name: 'Iniciar sesión' }).waitFor()
+  await capturar('02-iniciar-sesion')
+  await page.goto(`${BASE}/#/registro`)
+  await page.getByRole('heading', { name: 'Crear cuenta' }).waitFor()
+  await capturar('02b-crear-cuenta')
   await page.goto(`${BASE}/#/consultorio`)
   await page.getByRole('heading', { name: 'Acceso del personal' }).waitFor()
   await capturar('03-acceso-personal')
@@ -111,10 +139,8 @@ for (const [nombreTam, opciones] of Object.entries(tamanos)) {
   await capturar('10-reportes-30-dias')
 
   await page.goto(`${BASE}/#/app/confirmaciones`)
-  await page.getByRole('button', { name: /Enviar por WhatsApp|Reenviar/ }).first().waitFor({ timeout: 15000 })
+  await page.getByRole('button', { name: /WhatsApp \(opcional\)/ }).first().waitFor({ timeout: 15000 })
   await capturar('11-confirmaciones')
-  const titulo = await page.locator('li p.font-display').first().innerText()
-  const nombrePortal = titulo.split('·')[1].trim()
 
   await page.goto(`${BASE}/#/app/pacientes`)
   await page.getByRole('link', { name: /Juan Carlos Mamani Condori/ }).waitFor()
@@ -139,21 +165,35 @@ for (const [nombreTam, opciones] of Object.entries(tamanos)) {
   await page.getByRole('heading', { name: 'Equipo' }).waitFor()
   await capturar('17-ajustes')
 
-  // Portal del paciente: DNI y código del paciente de mañana
-  await page.goto(`${BASE}/#/app/pacientes`)
-  await page.getByRole('searchbox').fill(nombrePortal)
-  await page.getByRole('link', { name: new RegExp(nombrePortal) }).first().click()
-  await page.getByRole('tab', { name: 'Datos y alertas' }).click()
-  const codigo = await page.locator('b.tracking-widest').innerText()
-  const dni = (await page.locator('main header p').first().innerText()).match(/DNI (\d{8})/)[1]
-  await page.goto(`${BASE}/#/paciente`)
-  await page.getByLabel('DNI').fill(dni)
-  await page.getByLabel('Código de 4 dígitos').fill(codigo)
-  await page.getByRole('button', { name: 'Ver mi cita' }).click()
-  await page.getByText(/^Hola, /).waitFor({ timeout: 15000 })
-  await capturar('18-portal-mi-cita')
-  await page.getByRole('tab', { name: 'Mi tratamiento' }).click()
-  await capturar('19-portal-tratamiento')
+  // Portal del paciente (cuenta de prueba del consultorio real; datos de ejemplo creados con la sesión del doctor de prueba)
+  const pctx = await browser.newContext({ ...opciones, locale: 'es-PE', timezoneId: 'America/Lima', reducedMotion: 'reduce' })
+  const pp = await pctx.newPage()
+  await pp.clock.setFixedTime(RELOJ)
+  const pageOriginal = page
+  page = pp
+  await page.goto(`${BASE}/#/ingresar`)
+  await page.getByLabel('Correo').fill(env.TEST_PACIENTE_EMAIL)
+  await page.getByLabel('Contraseña', { exact: true }).fill(env.TEST_PACIENTE_PASSWORD)
+  await page.getByRole('button', { name: 'Iniciar sesión' }).click()
+  await page.waitForURL(/portal/, { timeout: 20000 })
+  await docPatch(`citas?id=eq.${prueba.citaId}`, { estado: 'cancelada' }) // libera la cita para mostrar el formulario
+  await page.goto(`${BASE}/#/portal/pedir`)
+  await page.getByRole('button', { name: 'Limpieza' }).click()
+  await page.getByRole('group', { name: /Hora/ }).getByRole('button').first().waitFor()
+  await capturar('18-portal-pedir-cita')
+  await docPatch(`citas?id=eq.${prueba.citaId}`, { estado: 'confirmada' })
+  await page.goto(`${BASE}/#/portal`)
+  await page.reload()
+  await page.getByText('Confirmada').first().waitFor({ timeout: 15000 })
+  await capturar('19-portal-mis-citas')
+  await page.goto(`${BASE}/#/portal/salud`)
+  await page.getByRole('heading', { name: 'Tus dientes' }).waitFor()
+  await capturar('20-portal-mi-salud')
+  await page.goto(`${BASE}/#/respuesta/${await docRpc('token_respuesta_manual', { p_cita: prueba.citaId })}?r=si`)
+  await page.getByRole('button', { name: 'Sí, asistiré' }).waitFor({ timeout: 15000 })
+  await capturar('21-respuesta-recordatorio')
+  await pctx.close()
+  page = pageOriginal
 
   if (errores.length) console.log('Errores de página:', errores)
   await ctx.close()

@@ -1,43 +1,58 @@
 # Crear la cuenta del doctor (Bio Salud-Oral)
 
-El sistema **no tiene registro público**. La cuenta del doctor se crea una sola vez desde Supabase. Después, el doctor agrega a su asistente desde **Ajustes → Equipo**.
+El sistema **no tiene registro de personal**: todo registro desde la web crea siempre una cuenta de **paciente**. Nadie puede darse un rol de personal desde la aplicación; la base de datos lo impide.
 
-Proyecto de Supabase: `kiru-odonto` (ref `cximhhjurcbafanrjrdc`). El consultorio real ya existe con el identificador (slug) `bio-salud-oral`.
+La cuenta del doctor (rol dueño) se crea **una sola vez, a mano**, desde Supabase. Después, el doctor agrega a su asistente desde **Ajustes → Equipo**.
 
-## 1. Crear el usuario
+- Proyecto de Supabase: `kiru-odonto` (ref `cximhhjurcbafanrjrdc`).
+- Consultorio real: slug `bio-salud-oral`, con su dirección y WhatsApp ya cargados.
+
+> Usa para el doctor un correo **distinto** del que uses como paciente: una cuenta es de personal o de paciente, nunca las dos.
+
+## Pasos exactos para tu cuenta
+
+### 1. Crear el usuario
 1. Entra a https://supabase.com/dashboard y abre el proyecto **kiru-odonto**.
 2. Ve a **Authentication → Users → Add user → Create new user**.
-3. Escribe el **correo** del doctor y una **contraseña** segura (mínimo 8 caracteres, con letras y números).
-4. Marca **Auto Confirm User** para que pueda entrar sin confirmar el correo.
+3. Escribe:
+   - **Email**: el correo del doctor (el que usarás para entrar al panel).
+   - **Password**: una contraseña segura (mínimo 8 caracteres, con letras y números).
+4. Marca **Auto Confirm User**, para no depender del correo de verificación.
 5. Pulsa **Create user**.
 
-## 2. Vincularlo al consultorio como doctor
+### 2. Darle el rol de doctor en el consultorio
 1. Ve a **SQL Editor → New query**.
-2. Ejecuta, cambiando el correo y el nombre:
+2. Pega esto, **cambiando solo el correo**:
 
-```sql
-select private.vincular_doctor('correo-del-doctor@ejemplo.com', 'Dr. Javier');
-```
+   ```sql
+   select private.vincular_doctor('correo-del-doctor@ejemplo.com', 'Dr. Javier');
+   ```
 
-La función busca el usuario por su correo y lo vincula al consultorio `bio-salud-oral` con rol **doctor**. Solo se puede ejecutar desde el SQL Editor (como administrador): la app no tiene permiso para llamarla.
+3. Pulsa **Run**. Debe devolver un identificador (uuid) sin errores.
+   - Si dice "No existe un usuario con el correo…", revisa que el correo sea idéntico al del paso 1.
 
-## 3. Primer ingreso
-1. Abre https://kiru-odonto.netlify.app/#/consultorio (también hay un enlace "Acceso del personal" al pie de la página pública).
+La función solo se puede ejecutar desde el SQL Editor, como administrador: la aplicación no tiene permiso para llamarla.
+
+### 3. Entrar al panel
+1. Abre https://kiru-odonto.netlify.app/#/consultorio (o el enlace "Acceso del personal" al pie de la página pública).
 2. Entra con el correo y la contraseña del paso 1.
-3. En **Ajustes → Datos del consultorio**, completa:
-   - **Dirección** y **ciudad**: se muestran en la página pública y en los recordatorios.
-   - **WhatsApp del consultorio**: lo usan el botón "Pedir cita por WhatsApp" y los horarios libres de la portada.
-   - **Ubicación en el mapa (opcional)**: si el mapa no marca bien el local.
-   - **Días y horario de atención**: la portada y la agenda usan exactamente este horario.
+3. Revisa **Ajustes → Datos del consultorio**:
+   - Dirección: Jr. Santa Rosa esq. Jr. Paso Alegre.
+   - Ciudad: Juliaca, Puno.
+   - WhatsApp: 51948873381.
+   - Mapa: `-15.481975,-70.116665`.
+   - El horario de atención que se muestra en la portada y en la agenda.
 
-## 4. Agregar a la asistente
+## Agregar a la asistente
 En **Ajustes → Equipo**, escribe el nombre y el correo de la asistente y pulsa **Invitar**.
-- El sistema crea su cuenta con una **contraseña temporal** y la muestra **una sola vez**. Entrégasela en persona o por WhatsApp.
-- Al entrar por primera vez, la asistente debe crear su propia contraseña.
+- El sistema crea su cuenta con una **contraseña temporal** que se muestra **una sola vez**. Entrégasela en persona o por WhatsApp.
+- En su primer ingreso, el sistema le pide crear su propia contraseña.
 - Para quitarle el acceso: **Ajustes → Equipo → Quitar acceso**.
-- Si olvida su contraseña: quita su acceso y vuelve a invitarla con otro correo. También puedes cambiársela desde Supabase (Authentication → Users → Send password recovery o Reset password).
 
-La invitación usa la Edge Function `invitar-asistente` (`supabase/functions/invitar-asistente`), que corre en el servidor con la clave de servicio. Esa clave nunca llega al navegador.
+## Pacientes que llegan en persona o llaman
+Desde **Agenda → "Cita por llamada o mensaje"** (o el botón **+ Nueva cita**) busca al paciente por nombre o DNI, o regístralo con "Paciente nuevo".
+- Anota su **correo** para que reciba los recordatorios automáticos.
+- Si después ese paciente crea su cuenta en la web con el **mismo DNI y el mismo celular**, la cuenta se vincula a su ficha, sin duplicarla.
 
-## ¿Y el doctor olvidó su contraseña?
-En Supabase: **Authentication → Users →** (usuario) **→ Reset password** o **Send password recovery**. Para que el correo de recuperación llegue a cualquier dirección, conviene configurar un SMTP propio en **Authentication → Emails → SMTP Settings**: el servicio de correo incluido en Supabase solo envía a miembros del equipo del proyecto.
+## Si alguien olvida su contraseña
+En Supabase: **Authentication → Users →** (usuario) **→ Send password recovery**. Para que el correo llegue, primero configura el SMTP (ver `docs/configurar-correo.md`).

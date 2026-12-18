@@ -95,6 +95,7 @@ export function NuevaCita({ preset, onCerrar }: { preset: NuevaCitaPreset | null
 
       {paso === 1 && !nuevo && (
         <div className="space-y-3">
+          <p className="text-sm text-stone-700">¿Te llamó o escribió? Búscalo por nombre o DNI, o regístralo en segundos con “Paciente nuevo”.</p>
           <label htmlFor="buscar-paciente" className="sr-only">Buscar paciente por nombre o DNI</label>
           <div className="relative">
             <Search className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-stone-600" aria-hidden="true" />

@@ -6,7 +6,12 @@
   },
   {
     "tamano": "movil",
-    "pantalla": "02-acceso-paciente",
+    "pantalla": "02-iniciar-sesion",
+    "violaciones": []
+  },
+  {
+    "tamano": "movil",
+    "pantalla": "02b-crear-cuenta",
     "violaciones": []
   },
   {
@@ -86,12 +91,22 @@
   },
   {
     "tamano": "movil",
-    "pantalla": "18-portal-mi-cita",
+    "pantalla": "18-portal-pedir-cita",
     "violaciones": []
   },
   {
     "tamano": "movil",
-    "pantalla": "19-portal-tratamiento",
+    "pantalla": "19-portal-mis-citas",
+    "violaciones": []
+  },
+  {
+    "tamano": "movil",
+    "pantalla": "20-portal-mi-salud",
+    "violaciones": []
+  },
+  {
+    "tamano": "movil",
+    "pantalla": "21-respuesta-recordatorio",
     "violaciones": []
   },
   {
@@ -101,7 +116,12 @@
   },
   {
     "tamano": "escritorio",
-    "pantalla": "02-acceso-paciente",
+    "pantalla": "02-iniciar-sesion",
+    "violaciones": []
+  },
+  {
+    "tamano": "escritorio",
+    "pantalla": "02b-crear-cuenta",
     "violaciones": []
   },
   {
@@ -181,12 +201,22 @@
   },
   {
     "tamano": "escritorio",
-    "pantalla": "18-portal-mi-cita",
+    "pantalla": "18-portal-pedir-cita",
     "violaciones": []
   },
   {
     "tamano": "escritorio",
-    "pantalla": "19-portal-tratamiento",
+    "pantalla": "19-portal-mis-citas",
+    "violaciones": []
+  },
+  {
+    "tamano": "escritorio",
+    "pantalla": "20-portal-mi-salud",
+    "violaciones": []
+  },
+  {
+    "tamano": "escritorio",
+    "pantalla": "21-respuesta-recordatorio",
     "violaciones": []
   }
 ]

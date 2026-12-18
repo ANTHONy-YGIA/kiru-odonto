@@ -63,3 +63,21 @@ El CLAUDE.md original decía "sin backend" y "PIN 1234". Por instrucción poster
 - **Capturas** (`npm run auditoria`) con horario simulado: el reloj del navegador se fija hoy a las 10:40 (hora de Lima) y las citas de hoy desde las 10:30 se ponen como confirmadas o por confirmar con la propia sesión demo. En móvil, las pantallas de la app se capturan al tamaño del teléfono.
 - El mapa embebido de Google no aparece en las capturas automáticas (el navegador sin interfaz no lo carga a tiempo); en un navegador normal sí carga.
 - Bundle: Recharts (~460 kB) y Framer Motion van en chunks separados que solo cargan las pantallas que los usan.
+
+## Fase 6 — Flujo real paciente ↔ consultorio (18/12)
+- **Cuentas de paciente separadas del personal** (`cuentas_paciente`): `perfiles` da acceso a todo el consultorio por RLS, así que un paciente nunca debe tener fila ahí. El paciente solo accede a sus datos por RPC que validan `private.mi_paciente()`, que además exige el correo verificado.
+- **Vinculación por DNI**: el DNI no es secreto, así que si la ficha ya tiene celular, el de la cuenta debe coincidir. Si no coincide, se pide comunicarse con el consultorio, para evitar que alguien reclame la historia clínica de otra persona.
+- **PKCE** en Supabase Auth: el enlace de verificación vuelve con `?code=` y no rompe las rutas `#/` de HashRouter. Si se abre el correo en otro dispositivo, el correo queda verificado igual y se pide iniciar sesión.
+- **Secretos**:
+  - Las claves VAPID (privada y pública) y el secreto del cron están en **Supabase Vault**, no en el repositorio. Los lee `config_recordatorios()`, que solo puede ejecutar service_role.
+  - La clave pública VAPID también está en `src/lib/push.ts`: es pública por diseño.
+  - Los secretos de Brevo los configura el equipo (`docs/configurar-correo.md`).
+- **Puerto SMTP 465**: las Edge Functions bloquean los puertos 25 y 587.
+- **Respuesta por token**: la página pide un toque de confirmación porque los antivirus de correo abren los enlaces. El token sirve una sola vez y, al usarse, invalida todos los de esa cita. Vence a la hora de la cita.
+- **"No podré ir"** cancela la cita (`cancelada_por = 'paciente'`) y cuenta para el límite mensual, pero siempre se permite desde el recordatorio: avisar que no se irá es justo lo que se busca.
+- **Reprogramar** deja la cita "Por confirmar" y borra los recordatorios de 24 h y de la mañana, para que se reenvíen con el nuevo horario.
+- **Prueba E2E local hecha** (`scripts/e2e-flujo.mjs`) con cuentas temporales creadas por SQL y ya verificadas: no se probó el envío real del correo de verificación ni del recordatorio, porque Brevo aún no está configurado. El recordatorio quedó como "omitido: Correo no configurado", que es lo esperado. Las cuentas y los datos de prueba se borraron al terminar.
+- **Pendientes conocidos**:
+  - No hay "olvidé mi contraseña" en la web (se hace desde Supabase).
+  - Las notificaciones push no se probaron en un dispositivo real.
+  - El acceso de prueba anterior (`prueba@kiru.test`) también se eliminó.

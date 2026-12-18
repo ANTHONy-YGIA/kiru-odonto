@@ -4,7 +4,7 @@ import type { RealtimeChannel, Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import type {
   Cita, Consultorio, ConsultorioPublico, EnEspera, EstadoCita, EstadoPaso, Evolucion, Hallazgo, Paciente, PacienteNuevo,
-  Perfil, Plan, PlanPaso, PortalDatos,
+  Perfil, Plan, PlanPaso, Recordatorio, RespuestaCita, ResumenPaciente,
 } from '../types'
 
 export class ErrorAmigable extends Error {}
@@ -168,6 +168,7 @@ export function suscribirCitas(onCambio: () => void): () => void {
   const canal: RealtimeChannel = supabase
     .channel('citas-' + Math.random().toString(36).slice(2))
     .on('postgres_changes', { event: '*', schema: 'public', table: 'citas' }, () => onCambio())
+    .on('postgres_changes', { event: '*', schema: 'public', table: 'recordatorios' }, () => onCambio())
     .subscribe()
   return () => { void supabase.removeChannel(canal) }
 }
@@ -251,26 +252,102 @@ export async function marcarRecallContactado(id: string, contactado: boolean) {
   ok(await supabase.from('pacientes').update({ recall_contactado_at: contactado ? new Date().toISOString() : null }).eq('id', id))
 }
 
-// ------------------------------------------------------- Portal paciente ----
-export async function portalCita(token: string): Promise<PortalDatos | null> {
+// ------------------------------------------------- Cuenta del paciente ----
+const RETORNO = () => `${window.location.origin}/?verificado=1`
+
+/** Registro desde la web: SIEMPRE crea una cuenta de paciente (los datos viajan como metadatos y se validan en la base). */
+export async function registrarPaciente(d: { nombres: string; apellidos: string; dni: string; celular: string; email: string; password: string }): Promise<{ necesitaVerificar: boolean }> {
+  const actual = await obtenerSesion()
+  if (actual) await supabase.auth.signOut()
+  const r = await supabase.auth.signUp({
+    email: d.email, password: d.password,
+    options: { emailRedirectTo: RETORNO(), data: { nombres: d.nombres, apellidos: d.apellidos, dni: d.dni, celular: d.celular, consentimiento: true, consultorio: 'bio-salud-oral' } },
+  })
+  if (r.error) {
+    if (r.error.message.toLowerCase().includes('already registered')) throw new ErrorAmigable('Ya existe una cuenta con ese correo. Inicia sesión.')
+    if (r.error.message.toLowerCase().includes('password')) throw new ErrorAmigable('La contraseña debe tener al menos 8 caracteres, con letras y números.')
+    humanizar(r.error)
+  }
+  // Si el correo ya existe, Supabase responde sin error pero sin identidades: se avisa igual.
+  if (r.data.user && r.data.user.identities && r.data.user.identities.length === 0) throw new ErrorAmigable('Ya existe una cuenta con ese correo. Inicia sesión.')
+  return { necesitaVerificar: !r.data.session }
+}
+
+export async function reenviarVerificacion(email: string) {
+  const r = await supabase.auth.resend({ type: 'signup', email, options: { emailRedirectTo: RETORNO() } })
+  if (r.error) humanizar(r.error)
+}
+
+/** Al volver del enlace del correo (?code=…): crea la sesión si es el mismo navegador. */
+export async function procesarRetornoAuth(): Promise<'sesion' | 'verificado' | null> {
+  const u = new URL(window.location.href)
+  const code = u.searchParams.get('code')
+  const verificado = u.searchParams.get('verificado')
+  if (!code && !verificado) return null
+  let res: 'sesion' | 'verificado' = 'verificado'
+  if (code) {
+    const r = await supabase.auth.exchangeCodeForSession(code)
+    if (!r.error) res = 'sesion'
+  }
+  window.history.replaceState(null, '', `${u.origin}/${res === 'sesion' ? '#/portal' : '#/ingresar?verificado=1'}`)
+  return res
+}
+
+export type TipoCuenta = 'personal' | 'paciente' | 'demo' | null
+export async function tipoCuenta(): Promise<{ tipo: TipoCuenta; nombre: string }> {
+  const s = await obtenerSesion()
+  if (!s) return { tipo: null, nombre: '' }
+  if (s.user.is_anonymous) return { tipo: 'demo', nombre: '' }
+  const perfil = (await supabase.from('perfiles').select('nombre').eq('id', s.user.id).maybeSingle()).data as { nombre: string } | null
+  if (perfil) return { tipo: 'personal', nombre: perfil.nombre }
+  return { tipo: 'paciente', nombre: String(s.user.user_metadata?.nombres ?? '').split(' ')[0] }
+}
+
+export async function pacienteVincular() {
+  ok(await supabase.rpc('paciente_vincular'))
+}
+export async function pacienteResumen(): Promise<ResumenPaciente | null> {
+  return ok(await supabase.rpc('paciente_resumen')) as ResumenPaciente | null
+}
+export async function pacienteHorarios(fecha: string, excluir?: string): Promise<string[]> {
+  return ok(await supabase.rpc('paciente_horarios_libres', { p_fecha: fecha, p_excluir: excluir ?? null })) as string[]
+}
+export async function pacientePedirCita(inicio: string, motivo: string) {
+  ok(await supabase.rpc('paciente_pedir_cita', { p_inicio: inicio, p_motivo: motivo }))
+}
+export async function pacienteConfirmar(id: string) {
+  ok(await supabase.rpc('paciente_confirmar', { p_cita: id }))
+}
+export async function pacienteCancelar(id: string) {
+  ok(await supabase.rpc('paciente_cancelar', { p_cita: id }))
+}
+export async function pacienteReprogramar(id: string, inicio: string) {
+  ok(await supabase.rpc('paciente_reprogramar', { p_cita: id, p_inicio: inicio }))
+}
+export async function guardarSuscripcionPush(sub: PushSubscriptionJSON) {
+  ok(await supabase.rpc('guardar_suscripcion_push', { p_endpoint: sub.endpoint, p_p256dh: sub.keys?.p256dh, p_auth: sub.keys?.auth }))
+}
+
+// ------------------------------------- Respuesta por correo / notificación ----
+export async function respuestaCita(token: string): Promise<RespuestaCita | null> {
   if (!/^[0-9a-f-]{36}$/i.test(token)) return null
-  return ok(await supabase.rpc('portal_cita', { p_token: token })) as PortalDatos | null
+  return ok(await supabase.rpc('respuesta_cita', { p_token: token })) as RespuestaCita | null
+}
+export async function responderCita(token: string, accion: 'asistire' | 'no_ire') {
+  ok(await supabase.rpc('responder_cita', { p_token: token, p_accion: accion }))
 }
 
-export async function portalAcceso(dni: string, codigo: string): Promise<string | null> {
-  return ok(await supabase.rpc('portal_acceso', { p_dni: dni, p_codigo: codigo })) as string | null
+// --------------------------------------------- Recordatorios (personal) ----
+export async function recordatoriosDe(citaIds: string[]): Promise<Recordatorio[]> {
+  if (citaIds.length === 0) return []
+  return ok(await supabase.from('recordatorios').select('*').in('cita_id', citaIds).order('created_at')) as Recordatorio[]
 }
-
-export async function portalConfirmar(token: string) {
-  ok(await supabase.rpc('portal_confirmar', { p_token: token }))
+export async function tokenRespuestaManual(citaId: string): Promise<string> {
+  return ok(await supabase.rpc('token_respuesta_manual', { p_cita: citaId })) as string
 }
-
-export async function portalHorarios(token: string, fecha: string): Promise<string[]> {
-  return ok(await supabase.rpc('portal_horarios_libres', { p_token: token, p_fecha: fecha })) as string[]
-}
-
-export async function portalReprogramar(token: string, inicio: string) {
-  ok(await supabase.rpc('portal_reprogramar', { p_token: token, p_inicio: inicio }))
+export async function pacienteTieneCuenta(pacienteId: string): Promise<boolean> {
+  const r = ok(await supabase.from('cuentas_paciente').select('paciente_id').eq('paciente_id', pacienteId).maybeSingle())
+  return !!r
 }
 
 export async function pacientesEnTratamiento(): Promise<Set<string>> {

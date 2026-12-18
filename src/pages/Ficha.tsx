@@ -7,14 +7,14 @@ import { EstadoBadge } from '../components/EstadoCita'
 import { avisarCambios } from '../components/NuevaCita'
 import { Ilustracion } from '../components/Ilustraciones'
 import { Odontograma } from '../components/Odontograma'
-import { btn, Campo, Cargando, input, tarjeta, Vacio } from '../components/ui'
+import { btn, Campo, Cargando, Dialogo, input, tarjeta, Vacio } from '../components/ui'
 import {
   actualizarPaciente, agregarEvolucion, agregarPaso, cambiarEstadoPaso, citasDePaciente, crearPlan, listarEvoluciones,
-  listarHallazgos, listarPlanes, marcarRecordatorio, obtenerPaciente,
+  listarHallazgos, listarPlanes, marcarRecordatorio, obtenerPaciente, pacienteTieneCuenta,
 } from '../data/repository'
 import { capitalizar, edad, fechaCorta, fechaISO, fechaLarga, hora } from '../lib/fechas'
+import { recordarPorWhatsApp } from '../lib/recordar'
 import { useDatos } from '../lib/useDatos'
-import { enlaceWhatsApp, mensajeRecordatorio } from '../lib/whatsapp'
 import { toast, toastError, useSesion } from '../store/session'
 import { MOTIVOS, type EstadoPaso, type Hallazgo, type Paciente, type Plan } from '../types'
 
@@ -42,8 +42,7 @@ export function Ficha() {
 
   function recordar() {
     if (!proxima || !consultorio) return
-    window.open(enlaceWhatsApp(p!.celular, mensajeRecordatorio({ ...proxima, paciente: p! }, consultorio), consultorio.es_demo), '_blank', 'noopener')
-    marcarRecordatorio(proxima.id).then(() => { toast('Recordatorio enviado por WhatsApp'); avisarCambios() }).catch(toastError)
+    recordarPorWhatsApp({ ...proxima, paciente: p! }, consultorio).then(() => marcarRecordatorio(proxima.id)).then(() => { toast('Recordatorio abierto en WhatsApp'); avisarCambios() }).catch(toastError)
   }
 
   return (
@@ -239,27 +238,28 @@ function NuevoPaso({ planId, siguiente, onListo }: { planId: string; siguiente: 
 }
 
 function Datos({ p, onGuardado, citas }: { p: Paciente; onGuardado: () => void; citas: import('../types').Cita[] }) {
-  const [f, setF] = useState({ celular: p.celular, alergias: p.alergias.join(', '), antecedentes: p.antecedentes.join(', ') })
+  const [f, setF] = useState({ celular: p.celular, email: p.email, alergias: p.alergias.join(', '), antecedentes: p.antecedentes.join(', ') })
   const sep = (s: string) => s.split(',').map((x) => x.trim()).filter(Boolean)
   async function guardar(e: FormEvent) {
     e.preventDefault()
     if (f.celular && !/^9\d{8}$/.test(f.celular)) { toast('El celular tiene 9 dígitos y empieza en 9.', { tipo: 'error' }); return }
-    try { await actualizarPaciente(p.id, { celular: f.celular, alergias: sep(f.alergias), antecedentes: sep(f.antecedentes) }); toast('Datos actualizados'); onGuardado() } catch (err) { toastError(err) }
+    if (f.email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(f.email.trim())) { toast('Escribe un correo válido o déjalo vacío.', { tipo: 'error' }); return }
+    try { await actualizarPaciente(p.id, { celular: f.celular, email: f.email.trim().toLowerCase(), alergias: sep(f.alergias), antecedentes: sep(f.antecedentes) }); toast('Datos actualizados'); onGuardado() } catch (err) { toastError(err) }
   }
   return (
     <div className="grid gap-5 lg:grid-cols-2">
       <form onSubmit={guardar} className={`${tarjeta} space-y-3 p-4`}>
         <h3 className="text-lg font-bold">Datos y alertas</h3>
         <Campo etiqueta="Celular (WhatsApp)" id="d-cel"><input id="d-cel" inputMode="tel" maxLength={9} className={input} value={f.celular} onChange={(e) => setF({ ...f, celular: e.target.value.replace(/\D/g, '') })} /></Campo>
+        <Campo etiqueta="Correo" id="d-email" ayuda="Para los recordatorios automáticos."><input id="d-email" type="email" className={input} value={f.email} onChange={(e) => setF({ ...f, email: e.target.value })} /></Campo>
         <Campo etiqueta="Alergias" id="d-ale" ayuda="Separadas por coma. Se muestran en rojo en toda la app."><input id="d-ale" className={input} value={f.alergias} onChange={(e) => setF({ ...f, alergias: e.target.value })} /></Campo>
         <Campo etiqueta="Antecedentes" id="d-ant" ayuda="Ej.: Hipertensión, Diabetes tipo 2"><input id="d-ant" className={input} value={f.antecedentes} onChange={(e) => setF({ ...f, antecedentes: e.target.value })} /></Campo>
         <button type="submit" className={btn.primario}>Guardar cambios</button>
       </form>
       <div className="space-y-4">
+        <CuentaYBloqueo p={p} onCambio={onGuardado} />
         <div className={`${tarjeta} p-4`}>
-          <h3 className="text-lg font-bold">Portal del paciente</h3>
-          <p className="text-stone-700">Código de acceso: <b className="font-display text-xl tracking-widest">{p.codigo_acceso}</b></p>
-          <p className="text-sm text-stone-600">El paciente entra con su DNI y este código, o con el enlace del recordatorio.</p>
+          <h3 className="text-lg font-bold">Datos personales</h3>
           <p className="mt-3 flex items-start gap-2 text-sm text-stone-700"><ShieldCheck className="mt-0.5 size-4 shrink-0 text-brand-700" aria-hidden="true" />
             {p.consentimiento_datos ? `Consentimiento de datos (Ley 29733) registrado${p.consentimiento_at ? ' el ' + fechaCorta(p.consentimiento_at) : ''}.` : 'Sin consentimiento registrado.'}</p>
         </div>
@@ -275,6 +275,44 @@ function Datos({ p, onGuardado, citas }: { p: Paciente; onGuardado: () => void; 
           </ul>
         </div>
       </div>
+    </div>
+  )
+}
+
+function CuentaYBloqueo({ p, onCambio }: { p: Paciente; onCambio: () => void }) {
+  const { datos: tieneCuenta } = useDatos(() => pacienteTieneCuenta(p.id), [p.id])
+  const [dialogo, setDialogo] = useState(false)
+  const [motivo, setMotivo] = useState('')
+  async function cambiar(bloquear: boolean) {
+    try {
+      await actualizarPaciente(p.id, { bloqueado: bloquear, bloqueado_motivo: bloquear ? motivo.trim() : '', bloqueado_at: bloquear ? new Date().toISOString() : null })
+      toast(bloquear ? `${p.nombres.split(' ')[0]} ya no puede pedir citas por la web` : `${p.nombres.split(' ')[0]} puede volver a pedir citas por la web`)
+      setDialogo(false); setMotivo(''); onCambio()
+    } catch (e) { toastError(e) }
+  }
+  return (
+    <div className={`${tarjeta} p-4`}>
+      <h3 className="text-lg font-bold">Cuenta en la web</h3>
+      <p className="text-stone-700">{tieneCuenta === null ? 'Revisando…' : tieneCuenta ? `Tiene cuenta${p.email ? ` (${p.email})` : ''}: pide y gestiona sus citas desde la web.` : 'Aún no tiene cuenta. Si la crea con este mismo DNI y celular, se vincula a esta ficha.'}</p>
+      {p.bloqueado ? (
+        <div className="mt-3 rounded-2xl bg-coral-50 p-3 text-coral-800 ring-1 ring-coral-200">
+          <p className="font-semibold">Bloqueado para pedir citas por la web{p.bloqueado_at ? ` desde el ${fechaCorta(p.bloqueado_at)}` : ''}.</p>
+          {p.bloqueado_motivo && <p className="text-sm">Motivo: {p.bloqueado_motivo}</p>}
+          <button type="button" className={`${btn.secundario} mt-2`} onClick={() => cambiar(false)}>Desbloquear</button>
+        </div>
+      ) : (
+        <button type="button" className={`${btn.fantasma} mt-2 text-coral-700 hover:bg-coral-50`} onClick={() => setDialogo(true)}>Bloquear paciente</button>
+      )}
+      <Dialogo abierto={dialogo} onCerrar={() => setDialogo(false)} titulo="¿Bloquear a este paciente?">
+        <p className="text-stone-700"><b>{p.nombres} {p.apellidos}</b> no podrá pedir, cambiar ni confirmar citas desde la web. Sus citas actuales se mantienen y el consultorio puede seguir agendándole.</p>
+        <Campo etiqueta="Motivo (opcional, solo lo ve el consultorio)" id="bl-motivo">
+          <input id="bl-motivo" className={input} value={motivo} onChange={(e) => setMotivo(e.target.value)} placeholder="Ej.: no asistió 3 veces sin avisar" />
+        </Campo>
+        <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+          <button type="button" className={btn.peligro} onClick={() => cambiar(true)}>Sí, bloquear</button>
+          <button type="button" className={btn.secundario} onClick={() => setDialogo(false)}>Cancelar</button>
+        </div>
+      </Dialogo>
     </div>
   )
 }

@@ -2,8 +2,9 @@ import { Ban, CalendarCheck, CheckCircle2, FileText, MessageCircle, UserX } from
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { cambiarEstadoCita, listarEspera, marcarAvisado, marcarRecordatorio } from '../data/repository'
+import { recordarPorWhatsApp } from '../lib/recordar'
 import { capitalizar, fechaLarga, hora } from '../lib/fechas'
-import { enlaceWhatsApp, mensajeEspacioLibre, mensajeRecordatorio } from '../lib/whatsapp'
+import { enlaceWhatsApp, mensajeEspacioLibre } from '../lib/whatsapp'
 import { toast, toastError, useSesion } from '../store/session'
 import type { Cita, EnEspera, EstadoCita } from '../types'
 import { EstadoBadge, ESTADOS } from './EstadoCita'
@@ -43,8 +44,7 @@ export function DetalleCita({ cita, onCerrar }: { cita: Cita | null; onCerrar: (
 
   function recordar() {
     if (!cita || !consultorio) return
-    window.open(enlaceWhatsApp(p?.celular ?? '', mensajeRecordatorio(cita, consultorio), consultorio.es_demo), '_blank', 'noopener')
-    marcarRecordatorio(cita.id).then(() => { toast('Recordatorio enviado por WhatsApp'); avisarCambios() }).catch(toastError)
+    recordarPorWhatsApp(cita, consultorio).then(() => marcarRecordatorio(cita.id)).then(() => { toast('Recordatorio abierto en WhatsApp'); avisarCambios() }).catch(toastError)
   }
 
   return (
@@ -57,8 +57,13 @@ export function DetalleCita({ cita, onCerrar }: { cita: Cita | null; onCerrar: (
             <p className="text-stone-700">{cita.motivo}</p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <EstadoBadge estado={estado} />
-              {cita.recordatorio_at && <span className="text-sm text-stone-600">Recordatorio enviado a las {hora(cita.recordatorio_at)}</span>}
+              {cita.recordatorio_at && <span className="text-sm text-stone-600">WhatsApp enviado a las {hora(cita.recordatorio_at)}</span>}
             </div>
+            <p className="mt-2 text-sm text-stone-700">
+              {cita.origen === 'paciente' ? 'Pedida por el paciente desde la web.' : 'Registrada por el consultorio.'}
+              {cita.respuesta === 'asistire' && ' Respondió al recordatorio: asistirá.'}
+              {cita.respuesta === 'no_ire' && ' Respondió al recordatorio: no podrá ir.'}
+            </p>
             {cita.nota && <p className="mt-2 text-sm text-stone-600">{cita.nota}</p>}
           </div>
           <AlertaMedica alergias={p.alergias} antecedentes={p.antecedentes} />

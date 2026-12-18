@@ -58,9 +58,13 @@ export interface Paciente {
   consentimiento_datos: boolean
   consentimiento_at: string | null
   created_at: string
+  email: string
+  bloqueado: boolean
+  bloqueado_motivo: string
+  bloqueado_at: string | null
 }
 
-export type PacienteNuevo = Pick<Paciente, 'nombres' | 'apellidos' | 'dni' | 'celular' | 'alergias' | 'antecedentes'> & {
+export type PacienteNuevo = Pick<Paciente, 'nombres' | 'apellidos' | 'dni' | 'celular' | 'alergias' | 'antecedentes' | 'email'> & {
   fecha_nacimiento?: string | null
   consentimiento_datos: boolean
 }
@@ -76,6 +80,11 @@ export interface Cita {
   nota: string
   token: string
   recordatorio_at: string | null
+  origen: 'consultorio' | 'paciente'
+  cancelada_por: 'consultorio' | 'paciente' | null
+  respuesta: 'asistire' | 'no_ire' | null
+  respuesta_at: string | null
+  respuesta_via: string
   paciente?: Pick<Paciente, 'id' | 'nombres' | 'apellidos' | 'celular' | 'alergias' | 'antecedentes' | 'dni'> & { codigo_acceso?: string }
 }
 
@@ -124,11 +133,46 @@ export interface EnEspera {
   paciente?: Pick<Paciente, 'id' | 'nombres' | 'apellidos' | 'celular'>
 }
 
-export interface PortalDatos {
-  cita: { inicio: string; duracion_min: number; motivo: string; estado: EstadoCita }
-  paciente: { nombres: string }
-  consultorio: { nombre: string; direccion: string; ciudad: string; whatsapp: string }
-  pasos: { procedimiento: string; piezas: number[]; estado: EstadoPaso }[]
+export interface Recordatorio {
+  id: string
+  cita_id: string
+  tipo: '24h' | 'manana' | 'manual'
+  canal: 'correo' | 'push' | 'whatsapp'
+  estado: 'enviado' | 'error' | 'omitido'
+  detalle: string
+  created_at: string
+}
+
+export interface CitaPaciente {
+  id: string
+  inicio: string
+  duracion_min: number
+  motivo: string
+  estado: EstadoCita
+  respuesta: 'asistire' | 'no_ire' | null
+  origen: 'consultorio' | 'paciente'
+}
+
+export interface ResumenPaciente {
+  paciente: { nombres: string; apellidos: string; dni: string; celular: string; email: string; bloqueado: boolean; alergias: string[]; antecedentes: string[] }
+  consultorio: { nombre: string; direccion: string; ciudad: string; whatsapp: string; horario: Horario }
+  citas: CitaPaciente[]
+  hallazgos: Pick<Hallazgo, 'pieza' | 'cara' | 'tipo' | 'estado'>[]
+  pasos: { plan: string; procedimiento: string; piezas: number[]; estado: EstadoPaso }[]
+  cancelaciones_mes: number
+}
+
+export interface RespuestaCita {
+  nombre: string
+  inicio: string
+  motivo: string
+  estado: EstadoCita
+  consultorio: string
+  direccion: string
+  ciudad: string
+  usado: boolean
+  accion: 'asistire' | 'no_ire' | null
+  vencido: boolean
 }
 
 export const MOTIVOS = ['Evaluación', 'Limpieza', 'Curación/resina', 'Endodoncia', 'Extracción', 'Control', 'Ortodoncia', 'Urgencia'] as const
