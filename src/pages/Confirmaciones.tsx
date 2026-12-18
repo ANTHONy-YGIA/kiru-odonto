@@ -1,6 +1,7 @@
 import { addDays, startOfDay } from 'date-fns'
-import { CalendarX2, CheckCircle2, MessageCircle, PartyPopper } from 'lucide-react'
+import { CalendarX2, CheckCircle2, MessageCircle } from 'lucide-react'
 import { EstadoBadge } from '../components/EstadoCita'
+import { Ilustracion } from '../components/Ilustraciones'
 import { avisarCambios } from '../components/NuevaCita'
 import { AlertaMedica, btn, Cargando, EncabezadoPagina, tarjeta, Vacio } from '../components/ui'
 import { cambiarEstadoCita, listarCitas, marcarRecordatorio } from '../data/repository'
@@ -43,7 +44,7 @@ export function Confirmaciones() {
       <EncabezadoPagina titulo="Confirmaciones" subtitulo={`${capitalizar(fechaLarga(manana))} · ${pendientes} por confirmar`} />
       {error && <p role="alert" className="text-coral-700">{error}</p>}
       {!datos ? <Cargando /> : lista.length === 0 ? (
-        <Vacio icono={<PartyPopper className="size-6" aria-hidden="true" />} titulo="Nada por confirmar" texto="No hay citas para mañana. Puedes revisar la lista de espera." />
+        <Vacio icono={<Ilustracion nombre="alDia" />} titulo="Nada por confirmar" texto="No hay citas para mañana. Puedes revisar la lista de espera." />
       ) : (
         <ul className="space-y-3">
           {lista.map((c) => (

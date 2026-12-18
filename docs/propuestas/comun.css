@@ -1,0 +1,50 @@
+/* Estructura compartida. Cada opción define colores, tipografía y el resto del estilo. */
+*,
+*::before,
+*::after { box-sizing: border-box; }
+html, body { margin: 0; }
+button { font: inherit; color: inherit; cursor: pointer; }
+.ic { flex-shrink: 0; vertical-align: middle; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+/* ---------- Tablero de presentación ---------- */
+html.tablero body { padding: 40px 48px 80px; }
+.tb-fila { margin-top: 56px; }
+.tb-h { font-size: 15px; font-weight: 700; margin: 0 0 14px; opacity: .75; }
+.tb-marcos { display: flex; gap: 32px; align-items: flex-start; }
+.tb-marco { margin: 0; }
+.tb-marco figcaption { font-size: 12px; margin-top: 8px; opacity: .6; }
+.tb-esc { width: 832px; height: 533px; overflow: hidden; border-radius: 14px; box-shadow: 0 0 0 1px rgb(0 0 0 / .08), 0 24px 60px -24px rgb(0 0 0 / .35); }
+.tb-esc iframe { transform: scale(.65); transform-origin: 0 0; border: 0; }
+.tb-mov { width: 254px; height: 549px; overflow: hidden; border-radius: 30px; box-shadow: 0 0 0 7px #16181d, 0 24px 60px -24px rgb(0 0 0 / .45); }
+.tb-mov iframe { transform: scale(.65); transform-origin: 0 0; border: 0; }
+
+/* ---------- Odontograma (estructura) ---------- */
+.odo { overflow: hidden; }
+.odo .fila { display: flex; align-items: flex-end; justify-content: center; gap: 2px; }
+.odo .fila:last-child { align-items: flex-start; }
+.linea-media { width: 1px; align-self: stretch; margin: 0 6px; background: var(--trazo); opacity: .35; }
+.sep-arcadas { height: 1px; margin: 10px 24px; background: repeating-linear-gradient(90deg, var(--trazo) 0 6px, transparent 6px 12px); opacity: .45; }
+.pieza { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 2px; border: 0; background: none; border-radius: 10px; min-width: 40px; transition: background .15s, transform .15s; }
+.pieza:hover { background: var(--hover-pieza); }
+.pieza.activa { background: var(--sel-pieza); box-shadow: inset 0 0 0 2px var(--sel-borde); }
+.pieza .num { font-size: 11px; font-weight: 700; color: var(--tinta-suave); font-variant-numeric: tabular-nums; }
+.pieza.con .num { color: var(--tinta); }
+.odo-scroll { overflow-x: auto; padding-bottom: 6px; }
+.odo-scroll .fila { justify-content: flex-start; width: max-content; }
+.arcada-toggle { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; border-radius: 12px; background: var(--toggle-fondo); margin-bottom: 10px; }
+.arcada-toggle button { border: 0; background: none; min-height: 40px; border-radius: 9px; font-weight: 600; }
+.arcada-toggle button.on { background: var(--superficie); box-shadow: 0 1px 2px rgb(0 0 0 / .08); }
+.paleta { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-h { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 12px 0 10px; border: 1px solid var(--borde); background: var(--superficie); border-radius: var(--radio-chip, 999px); font-size: 13.5px; font-weight: 600; }
+.chip-h.on { border-color: var(--sel-borde); box-shadow: 0 0 0 3px var(--sel-anillo); }
+.zoom { display: flex; gap: 20px; align-items: center; }
+.zoom-diente { display: flex; align-items: center; gap: 8px; }
+.zoom-tit { font-weight: 700; margin: 0 0 8px; text-transform: none; }
+.zoom-lista { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; font-size: 14px; }
+.zoom-lista li { display: flex; align-items: center; gap: 8px; }
+.pto { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+.pto.rojo { background: var(--rojo-clin); }
+.pto.azul { background: var(--azul-clin); }
+.zoom-ayuda { font-size: 13px; color: var(--tinta-suave); margin: 0; }
+.mapa { display: block; width: 100%; height: 100%; }

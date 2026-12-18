@@ -84,7 +84,7 @@ export function FormPaciente({ inicial, onGuardado, onCancelar, textoBoton = 'Re
         <div className="flex flex-wrap gap-2">
           {ALERGIAS.map((a) => (
             <button key={a} type="button" aria-pressed={alergias.includes(a)} onClick={() => alternar(alergias, setAlergias, a)}
-              className={`min-h-11 rounded-full border px-4 text-sm font-medium ${alergias.includes(a) ? 'border-coral-700 bg-coral-50 text-coral-800' : 'border-stone-300 bg-white'}`}>
+              className={`min-h-11 rounded-full border px-4 text-sm font-medium ${alergias.includes(a) ? 'border-coral-700 bg-coral-50 text-coral-800' : 'border-bio-100 bg-white'}`}>
               {a}
             </button>
           ))}
@@ -98,14 +98,14 @@ export function FormPaciente({ inicial, onGuardado, onCancelar, textoBoton = 'Re
         <div className="flex flex-wrap gap-2">
           {ANTECEDENTES.map((a) => (
             <button key={a} type="button" aria-pressed={antecedentes.includes(a)} onClick={() => alternar(antecedentes, setAntecedentes, a)}
-              className={`min-h-11 rounded-full border px-4 text-sm font-medium ${antecedentes.includes(a) ? 'border-coral-700 bg-coral-50 text-coral-800' : 'border-stone-300 bg-white'}`}>
+              className={`min-h-11 rounded-full border px-4 text-sm font-medium ${antecedentes.includes(a) ? 'border-coral-700 bg-coral-50 text-coral-800' : 'border-bio-100 bg-white'}`}>
               {a}
             </button>
           ))}
         </div>
       </fieldset>
 
-      <div className={`rounded-xl border p-3 ${errores.consentimiento ? 'border-coral-600 bg-coral-50' : 'border-stone-200 bg-stone-50'}`}>
+      <div className={`rounded-xl border p-3 ${errores.consentimiento ? 'border-coral-600 bg-coral-50' : 'border-bio-100 bg-lienzo'}`}>
         <label className="flex cursor-pointer items-start gap-3">
           <input type="checkbox" checked={consentimiento} onChange={(e) => setConsentimiento(e.target.checked)}
             className="mt-1 size-5 shrink-0 accent-brand-700" aria-describedby="err-consentimiento" />

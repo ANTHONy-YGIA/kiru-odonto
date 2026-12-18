@@ -1,34 +1,61 @@
 @import 'tailwindcss';
 
-/* Design tokens de KiruOdonto (Tailwind v4: se definen aquí en lugar de tailwind.config) */
+/* Design tokens de Bio Salud-Oral (Tailwind v4: se definen aquí con @theme).
+   Paleta tomada del logo: verde #12A37F → verde oscuro #0B4D3B, brillo amarillo. */
 @theme {
-  --font-display: 'Plus Jakarta Sans Variable', ui-sans-serif, system-ui, sans-serif;
-  --font-sans: 'Inter Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Outfit Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'DM Sans Variable', ui-sans-serif, system-ui, sans-serif;
 
-  /* Primario: teal profundo */
-  --color-brand-50: #f0fdfa;
-  --color-brand-100: #ccfbf1;
-  --color-brand-200: #99f6e4;
-  --color-brand-300: #5eead4;
-  --color-brand-400: #2dd4bf;
-  --color-brand-500: #14b8a6;
-  --color-brand-600: #0d9488;
-  --color-brand-700: #0f766e;
-  --color-brand-800: #115e59;
-  --color-brand-900: #134e4a;
+  --color-bio-50: #e8f6f0;
+  --color-bio-100: #cdeee1;
+  --color-bio-200: #9fdcc6;
+  --color-bio-300: #62c6a5;
+  --color-bio-400: #2fb38e;
+  --color-bio-500: #12a37f;
+  --color-bio-600: #0e8063;
+  --color-bio-700: #0c6b53;
+  --color-bio-800: #0b5a46;
+  --color-bio-900: #0b4d3b;
+  --color-bio-950: #072e24;
 
-  /* Acento coral: solo alertas y peligro */
-  --color-coral-50: #fff1f1;
-  --color-coral-100: #ffe0e1;
-  --color-coral-200: #ffc6c8;
-  --color-coral-500: #f2545b;
-  --color-coral-600: #df3640;
-  --color-coral-700: #b8242d;
-  --color-coral-800: #98222a;
+  /* Alias: el código anterior usa brand-*; apunta a la paleta del logo. */
+  --color-brand-50: var(--color-bio-50);
+  --color-brand-100: var(--color-bio-100);
+  --color-brand-200: var(--color-bio-200);
+  --color-brand-300: var(--color-bio-300);
+  --color-brand-400: var(--color-bio-400);
+  --color-brand-500: var(--color-bio-500);
+  --color-brand-600: var(--color-bio-600);
+  --color-brand-700: var(--color-bio-700);
+  --color-brand-800: var(--color-bio-800);
+  --color-brand-900: var(--color-bio-900);
 
-  --radius-card: 14px;
-  --shadow-soft: 0 1px 2px rgb(41 37 36 / 0.05), 0 4px 16px -6px rgb(41 37 36 / 0.10);
-  --shadow-lift: 0 10px 30px -10px rgb(15 118 110 / 0.35);
+  /* Brillo del logo: solo acentos (nunca texto sobre blanco). */
+  --color-sol-100: #fff6c7;
+  --color-sol-300: #ffe24a;
+  --color-sol-400: #f2c400;
+
+  /* Coral: alertas médicas y peligro. */
+  --color-coral-50: #fff0f0;
+  --color-coral-100: #ffe1e1;
+  --color-coral-200: #ffc8c9;
+  --color-coral-500: #e5484d;
+  --color-coral-600: #d6303a;
+  --color-coral-700: #b4232b;
+  --color-coral-800: #8f1d24;
+
+  --color-tinta: #0d2b26;
+  --color-lienzo: #f1f7f4;
+
+  --radius-card: 24px;
+  --shadow-soft: 0 1px 2px rgb(13 43 38 / 0.04), 0 12px 32px -20px rgb(13 43 38 / 0.28);
+  --shadow-lift: 0 14px 30px -12px rgb(11 77 59 / 0.45);
+
+  --animate-shimmer: shimmer 1.4s ease-in-out infinite;
+  @keyframes shimmer {
+    0% { background-position: -400px 0; }
+    100% { background-position: 400px 0; }
+  }
 }
 
 @layer base {
@@ -36,35 +63,40 @@
     -webkit-tap-highlight-color: transparent;
   }
   body {
-    @apply bg-stone-50 font-sans text-stone-800 antialiased;
+    @apply bg-lienzo font-sans text-tinta antialiased;
   }
   h1, h2, h3, h4 {
-    @apply font-display text-stone-900;
+    @apply font-display text-tinta;
     text-wrap: balance;
+    letter-spacing: -0.015em;
   }
   :focus-visible {
-    outline: 3px solid var(--color-brand-600);
+    outline: 3px solid var(--color-bio-600);
     outline-offset: 2px;
-    border-radius: 6px;
+    border-radius: 8px;
   }
   button, [role='button'] {
     cursor: pointer;
+  }
+  /* Un fieldset crece por defecto hasta su contenido mínimo: rompe las filas desplazables en móvil. */
+  fieldset {
+    min-width: 0;
   }
   button:disabled {
     cursor: not-allowed;
   }
 }
 
-/* Banda textil andina: motivo de identidad (escalones tipo chakana) */
-.awayu {
-  height: 8px;
-  background-color: var(--color-brand-700);
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='8' viewBox='0 0 24 8'%3E%3Cpath d='M0 8V6h2V4h2V2h2V0h2v2h2v2h2v2h2v2z' fill='%235eead4'/%3E%3Crect x='6' y='5' width='2' height='2' fill='%23F2545B'/%3E%3Cpath d='M12 0h12v1H12z' fill='%23115e59'/%3E%3C/svg%3E");
-  background-repeat: repeat-x;
-}
-
 .pb-safe {
   padding-bottom: max(env(safe-area-inset-bottom), 0px);
+}
+
+/* Skeleton de carga */
+.esqueleto {
+  background: linear-gradient(90deg, #e3eee9 0px, #f3f8f6 160px, #e3eee9 320px);
+  background-size: 800px 100%;
+  animation: var(--animate-shimmer);
+  border-radius: 14px;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -74,12 +106,4 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-}
-
-@keyframes subir {
-  from { transform: translateY(12px); opacity: 0; }
-  to { transform: none; opacity: 1; }
-}
-.animate-subir {
-  animation: subir 180ms ease-out;
 }

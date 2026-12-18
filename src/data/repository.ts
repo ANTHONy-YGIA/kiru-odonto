@@ -3,7 +3,7 @@
 import type { RealtimeChannel, Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import type {
-  Cita, Consultorio, EnEspera, EstadoCita, EstadoPaso, Evolucion, Hallazgo, Paciente, PacienteNuevo,
+  Cita, Consultorio, ConsultorioPublico, EnEspera, EstadoCita, EstadoPaso, Evolucion, Hallazgo, Paciente, PacienteNuevo,
   Perfil, Plan, PlanPaso, PortalDatos,
 } from '../types'
 
@@ -42,7 +42,12 @@ export function escucharSesion(cb: (s: Session | null) => void) {
 }
 
 export async function iniciarDemo(): Promise<void> {
-  const actual = await obtenerSesion()
+  let actual = await obtenerSesion()
+  // La demo nunca se mezcla con una cuenta real: si hay una sesión del personal, se cierra primero.
+  if (actual && !actual.user.is_anonymous) {
+    await supabase.auth.signOut()
+    actual = null
+  }
   if (!actual) {
     const r = await supabase.auth.signInAnonymously()
     if (r.error) humanizar(r.error)
@@ -55,19 +60,41 @@ export async function iniciarSesion(email: string, password: string) {
   if (r.error) humanizar(r.error)
 }
 
-export async function crearCuenta(email: string, password: string): Promise<{ necesitaConfirmar: boolean }> {
-  const r = await supabase.auth.signUp({ email, password })
-  if (r.error) humanizar(r.error)
-  return { necesitaConfirmar: !r.data.session }
+export async function cambiarClave(nueva: string) {
+  const r = await supabase.auth.updateUser({ password: nueva })
+  if (r.error) {
+    if (r.error.message.includes('different from the old')) throw new ErrorAmigable('La nueva contraseña debe ser distinta de la temporal.')
+    if (r.error.message.toLowerCase().includes('weak') || r.error.message.includes('at least')) throw new ErrorAmigable('Usa al menos 8 caracteres, con letras y números.')
+    humanizar(r.error)
+  }
+  ok(await supabase.rpc('clave_cambiada'))
 }
 
-export async function registrarConsultorio(d: {
-  consultorio: string; ciudad: string; direccion: string; whatsapp: string; nombre: string; rol: 'doctor' | 'asistente'
-}) {
-  ok(await supabase.rpc('registrar_consultorio', {
-    p_consultorio: d.consultorio, p_ciudad: d.ciudad, p_direccion: d.direccion,
-    p_whatsapp: d.whatsapp, p_nombre: d.nombre, p_rol: d.rol,
-  }))
+// ---------------------------------------------------------------- Equipo ----
+export async function listarEquipo(): Promise<Perfil[]> {
+  return ok(await supabase.from('perfiles').select('*').order('rol').order('nombre')) as Perfil[]
+}
+
+export async function invitarAsistente(email: string, nombre: string): Promise<{ email: string; temporal: string }> {
+  const r = await supabase.functions.invoke('invitar-asistente', { body: { email, nombre } })
+  if (r.error) {
+    let msg = 'No se pudo crear la cuenta. Inténtalo otra vez.'
+    const ctx = (r.error as { context?: Response }).context
+    if (ctx && typeof ctx.json === 'function') {
+      try { msg = ((await ctx.json()) as { error?: string }).error ?? msg } catch { /* respuesta sin JSON */ }
+    }
+    throw new ErrorAmigable(msg)
+  }
+  return r.data as { email: string; temporal: string }
+}
+
+export async function quitarAsistente(id: string) {
+  ok(await supabase.rpc('quitar_asistente', { p_id: id }))
+}
+
+// ------------------------------------------------------ Página pública ----
+export async function consultorioPublico(slug: string): Promise<ConsultorioPublico | null> {
+  return ok(await supabase.rpc('consultorio_publico', { p_slug: slug })) as ConsultorioPublico | null
 }
 
 export async function cerrarSesion() {
@@ -112,7 +139,7 @@ export async function actualizarPaciente(id: string, cambios: Partial<Paciente>)
 }
 
 // ----------------------------------------------------------------- Citas ----
-const CITA_SELECT = '*, paciente:pacientes(id, nombres, apellidos, celular, alergias, antecedentes, dni)'
+const CITA_SELECT = '*, paciente:pacientes(id, nombres, apellidos, celular, alergias, antecedentes, dni, codigo_acceso)'
 
 export async function listarCitas(desde: Date, hasta: Date): Promise<Cita[]> {
   return ok(await supabase.from('citas').select(CITA_SELECT)

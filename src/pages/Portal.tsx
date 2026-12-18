@@ -90,14 +90,13 @@ export function Portal() {
   const hechos = pasos.filter((p) => p.estado === 'hecho').length
 
   return (
-    <div className="min-h-dvh bg-stone-50">
-      <div className="awayu" aria-hidden="true" />
+    <div className="min-h-dvh bg-lienzo">
       <main className="mx-auto max-w-lg px-5 pt-5 pb-12">
         <header className="flex items-center justify-between">
           <Logo />
         </header>
         <p className="mt-6 text-stone-600">{consultorio.nombre}</p>
-        <h1 className="text-3xl font-extrabold tracking-tight">Hola, {paciente.nombres.split(' ')[0]}</h1>
+        <h1 className="text-3xl font-semibold tracking-tight">Hola, {paciente.nombres.split(' ')[0]}</h1>
 
         <div role="tablist" aria-label="Mi portal" className="mt-5 grid grid-cols-3 gap-1 rounded-2xl bg-stone-200/70 p-1">
           {([['cita', 'Mi cita'], ['tratamiento', 'Mi tratamiento'], ['indicaciones', 'Indicaciones']] as const).map(([v, t]) => (
@@ -109,10 +108,10 @@ export function Portal() {
         <section role="tabpanel" id={`pp-${tab}`} aria-labelledby={`pt-${tab}`} className="mt-5">
           {tab === 'cita' && (
             <div className="space-y-4">
-              <article className="overflow-hidden rounded-3xl bg-white shadow-[var(--shadow-soft)] ring-1 ring-stone-200">
+              <article className="overflow-hidden rounded-3xl bg-white shadow-[var(--shadow-soft)] ring-1 ring-bio-100">
                 <div className="bg-brand-800 p-5 text-white">
                   <p className="text-brand-100">{cuenta}</p>
-                  <p className="font-display text-3xl leading-tight font-extrabold">{capitalizar(fechaLarga(inicio))}</p>
+                  <p className="font-display text-3xl leading-tight font-semibold">{capitalizar(fechaLarga(inicio))}</p>
                   <p className="mt-1 flex items-center gap-2 font-display text-2xl font-bold"><Clock className="size-6" aria-hidden="true" /> {hora(inicio)}</p>
                 </div>
                 <div className="space-y-2 p-5">
@@ -138,7 +137,7 @@ export function Portal() {
                   <div role="group" aria-label="Día" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1">
                     {Array.from({ length: 14 }, (_, i) => addDays(startOfDay(new Date()), i)).filter((d) => d.getDay() !== 0).map((d) => (
                       <button key={d.toISOString()} type="button" aria-pressed={isSameDay(d, dia)} onClick={() => setDia(d)}
-                        className={`flex min-h-16 min-w-16 shrink-0 flex-col items-center justify-center rounded-2xl border text-sm ${isSameDay(d, dia) ? 'border-brand-700 bg-brand-700 text-white' : 'border-stone-300 bg-white'}`}>
+                        className={`flex min-h-16 min-w-16 shrink-0 flex-col items-center justify-center rounded-2xl border text-sm ${isSameDay(d, dia) ? 'border-brand-700 bg-brand-700 text-white' : 'border-bio-100 bg-white'}`}>
                         <span className="capitalize">{fechaCorta(d).split(' ')[0]}</span><span className="font-display text-lg font-bold">{d.getDate()}</span>
                       </button>
                     ))}
@@ -178,7 +177,7 @@ export function Portal() {
                       <li key={i} className="flex items-start gap-3">
                         <I className={`mt-0.5 size-5 shrink-0 ${p.estado === 'hecho' ? 'text-emerald-700' : p.estado === 'en_curso' ? 'text-amber-700' : 'text-stone-400'}`} aria-hidden="true" />
                         <div>
-                          <p className="font-semibold text-stone-900">{simple(p.procedimiento)}</p>
+                          <p className="font-semibold text-tinta">{simple(p.procedimiento)}</p>
                           <p className="text-sm text-stone-600">{p.estado === 'hecho' ? 'Hecho' : p.estado === 'en_curso' ? 'En curso' : 'Pendiente'}{p.piezas.length ? ` · diente ${p.piezas.join(', ')}` : ''}</p>
                         </div>
                       </li>

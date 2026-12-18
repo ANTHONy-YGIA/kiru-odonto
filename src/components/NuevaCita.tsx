@@ -97,7 +97,7 @@ export function NuevaCita({ preset, onCerrar }: { preset: NuevaCitaPreset | null
         <div className="space-y-3">
           <label htmlFor="buscar-paciente" className="sr-only">Buscar paciente por nombre o DNI</label>
           <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-stone-500" aria-hidden="true" />
+            <Search className="pointer-events-none absolute top-1/2 left-3.5 size-5 -translate-y-1/2 text-stone-600" aria-hidden="true" />
             <input id="buscar-paciente" autoFocus className={`${input} pl-11`} placeholder="Nombre o DNI" value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)} inputMode="search" autoComplete="off" />
           </div>
@@ -105,8 +105,8 @@ export function NuevaCita({ preset, onCerrar }: { preset: NuevaCitaPreset | null
             {filtrados.map((p) => (
               <li key={p.id}>
                 <button type="button" onClick={() => { setPaciente(p); setPaso(2) }}
-                  className="flex min-h-14 w-full flex-col items-start justify-center rounded-xl border border-stone-200 px-4 py-2 text-left hover:border-brand-600 hover:bg-brand-50/50">
-                  <span className="font-semibold text-stone-900">{p.nombres} {p.apellidos}</span>
+                  className="flex min-h-14 w-full flex-col items-start justify-center rounded-xl border border-bio-100 px-4 py-2 text-left hover:border-brand-600 hover:bg-brand-50/50">
+                  <span className="font-semibold text-tinta">{p.nombres} {p.apellidos}</span>
                   <span className="flex flex-wrap items-center gap-2 text-sm text-stone-600">DNI {p.dni}
                     <AlertaMedica alergias={p.alergias} antecedentes={p.antecedentes} compacta /></span>
                 </button>
@@ -137,7 +137,7 @@ export function NuevaCita({ preset, onCerrar }: { preset: NuevaCitaPreset | null
             <div className="flex flex-wrap gap-2">
               {MOTIVOS.map((m) => (
                 <button key={m} type="button" aria-pressed={motivo === m} onClick={() => setMotivo(m)}
-                  className={`min-h-11 rounded-full border px-4 font-medium transition-colors duration-150 ${motivo === m ? 'border-brand-700 bg-brand-700 text-white' : 'border-stone-300 bg-white text-stone-800 hover:border-brand-600'}`}>
+                  className={`min-h-11 rounded-full border px-4 font-medium transition-colors duration-150 ${motivo === m ? 'border-brand-700 bg-brand-700 text-white' : 'border-bio-100 bg-white text-stone-800 hover:border-brand-600'}`}>
                   {m}
                 </button>
               ))}
@@ -148,7 +148,7 @@ export function NuevaCita({ preset, onCerrar }: { preset: NuevaCitaPreset | null
             <div className="grid grid-cols-3 gap-2">
               {([30, 45, 60] as const).map((d) => (
                 <button key={d} type="button" aria-pressed={duracion === d} onClick={() => setDuracion(d)}
-                  className={`min-h-12 rounded-xl border font-semibold ${duracion === d ? 'border-brand-700 bg-brand-50 text-brand-800 ring-2 ring-brand-600' : 'border-stone-300 bg-white'}`}>
+                  className={`min-h-12 rounded-xl border font-semibold ${duracion === d ? 'border-brand-700 bg-brand-50 text-brand-800 ring-2 ring-brand-600' : 'border-bio-100 bg-white'}`}>
                   {d} min
                 </button>
               ))}
@@ -170,7 +170,7 @@ export function NuevaCita({ preset, onCerrar }: { preset: NuevaCitaPreset | null
                 const sel = isSameDay(d, dia)
                 return (
                   <button key={d.toISOString()} type="button" aria-pressed={sel} onClick={() => setDia(d)}
-                    className={`flex min-h-16 min-w-16 shrink-0 flex-col items-center justify-center rounded-2xl border text-sm ${sel ? 'border-brand-700 bg-brand-700 text-white' : 'border-stone-300 bg-white text-stone-800'}`}>
+                    className={`flex min-h-16 min-w-16 shrink-0 flex-col items-center justify-center rounded-2xl border text-sm ${sel ? 'border-brand-700 bg-brand-700 text-white' : 'border-bio-100 bg-white text-stone-800'}`}>
                     <span className="capitalize">{fechaCorta(d).split(' ')[0]}</span>
                     <span className="font-display text-lg font-bold">{d.getDate()}</span>
                   </button>
@@ -191,7 +191,7 @@ export function NuevaCita({ preset, onCerrar }: { preset: NuevaCitaPreset | null
                     <button key={s.inicio.toISOString()} type="button" disabled={!libre} aria-pressed={sel}
                       aria-label={`${hora(s.inicio)}, ${razon}`} onClick={() => setInicio(s.inicio)}
                       className={`flex min-h-12 items-center justify-center gap-1 rounded-xl border text-sm font-semibold transition-colors duration-150
-                        ${sel ? 'border-brand-700 bg-brand-700 text-white' : libre ? 'border-dashed border-brand-600 bg-white text-brand-800 hover:bg-brand-50' : 'border-stone-200 bg-stone-100 text-stone-500'}`}>
+                        ${sel ? 'border-brand-700 bg-brand-700 text-white' : libre ? 'border-dashed border-brand-600 bg-white text-brand-800 hover:bg-brand-50' : 'border-bio-100 bg-stone-100 text-stone-600'}`}>
                       {!libre && <Lock className="size-3.5" aria-hidden="true" />}
                       {hora(s.inicio)}
                     </button>
@@ -212,8 +212,8 @@ export function NuevaCita({ preset, onCerrar }: { preset: NuevaCitaPreset | null
 
 function PacienteElegido({ p, extra }: { p: Paciente; extra?: string }) {
   return (
-    <div className="rounded-xl bg-stone-50 p-3 ring-1 ring-stone-200">
-      <p className="font-semibold text-stone-900">{p.nombres} {p.apellidos}</p>
+    <div className="rounded-xl bg-lienzo p-3 ring-1 ring-bio-100">
+      <p className="font-semibold text-tinta">{p.nombres} {p.apellidos}</p>
       <p className="text-sm text-stone-600">DNI {p.dni}{extra ? ` · ${extra}` : ''}</p>
       {(p.alergias.length > 0 || p.antecedentes.length > 0) && <div className="mt-2"><AlertaMedica alergias={p.alergias} antecedentes={p.antecedentes} compacta /></div>}
     </div>

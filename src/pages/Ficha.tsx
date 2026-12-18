@@ -1,11 +1,13 @@
-import { ArrowLeft, CalendarPlus, CheckCircle2, Circle, CircleDot, MessageCircle, Plus, ShieldCheck } from 'lucide-react'
+import { motion } from 'framer-motion'
+import { AlertTriangle, ArrowLeft, CalendarPlus, CheckCircle2, Circle, CircleDot, MessageCircle, Plus, ShieldCheck } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { abrirNuevaCita } from '../components/AppLayout'
 import { EstadoBadge } from '../components/EstadoCita'
 import { avisarCambios } from '../components/NuevaCita'
+import { Ilustracion } from '../components/Ilustraciones'
 import { Odontograma } from '../components/Odontograma'
-import { AlertaMedica, btn, Campo, Cargando, input, tarjeta, Vacio } from '../components/ui'
+import { btn, Campo, Cargando, input, tarjeta, Vacio } from '../components/ui'
 import {
   actualizarPaciente, agregarEvolucion, agregarPaso, cambiarEstadoPaso, citasDePaciente, crearPlan, listarEvoluciones,
   listarHallazgos, listarPlanes, marcarRecordatorio, obtenerPaciente,
@@ -33,7 +35,7 @@ export function Ficha() {
   if (error) return <p role="alert" className="text-coral-700">{error}</p>
   if (!datos || !consultorio) return <Cargando />
   const { paciente: p, citas, hallazgos } = datos
-  if (!p) return <Vacio icono={<Circle className="size-6" />} titulo="Paciente no encontrado" texto="Puede que se haya eliminado."><Link to="/app/pacientes" className={btn.secundario}>Volver a pacientes</Link></Vacio>
+  if (!p) return <Vacio icono={<Ilustracion nombre="pacientes" />} titulo="Paciente no encontrado" texto="Puede que se haya eliminado."><Link to="/app/pacientes" className={btn.secundario}>Volver a pacientes</Link></Vacio>
 
   const proxima = [...citas].reverse().find((c) => new Date(c.inicio).getTime() > Date.now() && ['por_confirmar', 'confirmada'].includes(c.estado))
   const e = edad(p.fecha_nacimiento)
@@ -46,32 +48,38 @@ export function Ficha() {
 
   return (
     <div className="space-y-5">
-      <Link to="/app/pacientes" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-brand-800"><ArrowLeft className="size-4" aria-hidden="true" /> Pacientes</Link>
-      <AlertaMedica alergias={p.alergias} antecedentes={p.antecedentes} />
+      <Link to="/app/pacientes" className="inline-flex min-h-11 items-center gap-1.5 font-semibold text-bio-800"><ArrowLeft className="size-4" aria-hidden="true" /> Pacientes</Link>
 
-      <header className="flex flex-wrap items-start gap-4">
-        <span className="grid size-16 shrink-0 place-items-center rounded-2xl bg-brand-100 font-display text-2xl font-extrabold text-brand-800" aria-hidden="true">{p.nombres[0]}{p.apellidos[0]}</span>
+      <motion.header initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}
+        className="flex flex-wrap items-center gap-4 rounded-[28px] bg-bio-900 p-5 text-white sm:p-6">
+        <span className="grid size-16 shrink-0 place-items-center rounded-full bg-sol-300 font-display text-2xl font-semibold text-bio-950" aria-hidden="true">{p.nombres[0]}{p.apellidos[0]}</span>
         <div className="min-w-0 flex-1">
-          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">{p.nombres} {p.apellidos}</h1>
-          <p className="text-stone-600">DNI {p.dni}{e !== null ? ` · ${e} años` : ''}{p.celular ? ` · ${p.celular}` : ''}</p>
-          {proxima && <p className="mt-1 text-sm text-stone-700">Próxima cita: <b>{fechaCorta(proxima.inicio)} a las {hora(proxima.inicio)}</b> · {proxima.motivo}</p>}
+          <h1 className="text-2xl font-semibold tracking-tight text-white sm:text-3xl">{p.nombres} {p.apellidos}</h1>
+          <p className="text-bio-100">DNI {p.dni}{e !== null ? ` · ${e} años` : ''}{p.celular ? ` · ${p.celular}` : ''}</p>
+          {proxima && <p className="mt-1 text-sm text-bio-50">Próxima cita: <b>{fechaCorta(proxima.inicio)} a las {hora(proxima.inicio)}</b> · {proxima.motivo}</p>}
+          {(p.alergias.length > 0 || p.antecedentes.length > 0) && (
+            <p role="note" className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-bold text-coral-700">
+              <AlertTriangle className="size-4" aria-hidden="true" /> Alerta médica · {[...p.alergias.map((x) => `Alergia: ${x}`), ...p.antecedentes].join(' · ')}
+            </p>
+          )}
         </div>
         <div className="flex w-full flex-col gap-2 sm:w-auto">
           {proxima && <button type="button" className={btn.whatsapp} onClick={recordar}><MessageCircle className="size-5" aria-hidden="true" /> Recordar cita por WhatsApp</button>}
-          <button type="button" className={btn.secundario} onClick={() => abrirNuevaCita({ pacienteId: p.id })}><CalendarPlus className="size-5" aria-hidden="true" /> Nueva cita</button>
+          <button type="button" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-white px-6 font-semibold text-bio-900 hover:bg-bio-50" onClick={() => abrirNuevaCita({ pacienteId: p.id })}><CalendarPlus className="size-5" aria-hidden="true" /> Nueva cita</button>
         </div>
-      </header>
+      </motion.header>
 
-      <div role="tablist" aria-label="Historia clínica" className="-mx-4 flex gap-1 overflow-x-auto border-b border-stone-200 px-4">
+      <div role="tablist" aria-label="Historia clínica" className="flex max-w-full gap-1 overflow-x-auto rounded-full bg-white p-1.5 shadow-[var(--shadow-soft)] sm:w-max">
         {TABS.map(([v, t]) => (
           <button key={v} role="tab" id={`tab-${v}`} aria-selected={tab === v} aria-controls={`panel-${v}`} type="button" onClick={() => setTab(v)}
-            className={`min-h-12 shrink-0 border-b-3 px-3 font-semibold transition-colors duration-150 ${tab === v ? 'border-brand-700 text-brand-800' : 'border-transparent text-stone-600 hover:text-stone-900'}`}>
-            {t}
+            className={`relative min-h-11 shrink-0 rounded-full px-4 font-semibold transition-colors duration-150 ${tab === v ? 'text-bio-950' : 'text-stone-600 hover:text-tinta'}`}>
+            {tab === v && <motion.span layoutId="tab-ficha" className="absolute inset-0 rounded-full bg-bio-100" />}
+            <span className="relative">{t}</span>
           </button>
         ))}
       </div>
 
-      <section role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`}>
+      <section role="tabpanel" id={`panel-${tab}`} aria-labelledby={`tab-${tab}`} className="rounded-[28px] bg-white p-4 shadow-[var(--shadow-soft)] sm:p-6">
         {tab === 'odontograma' && (
           <Odontograma pacienteId={p.id} hallazgos={hallazgos}
             setHallazgos={(h: Hallazgo[]) => setDatos({ ...datos, hallazgos: h })} />
@@ -120,13 +128,13 @@ function Evolucion({ pacienteId }: { pacienteId: string }) {
           <div className="flex gap-2"><button type="submit" className={btn.primario}>Guardar nota</button><button type="button" className={btn.secundario} onClick={() => setAbierto(false)}>Cancelar</button></div>
         </form>
       )}
-      {datos.length === 0 ? <Vacio icono={<Circle className="size-6" />} titulo="Aún no hay sesiones" texto="Registra lo que se hizo en cada consulta para tener la historia completa." /> : (
+      {datos.length === 0 ? <Vacio icono={<Ilustracion nombre="agenda" />} titulo="Aún no hay sesiones" texto="Registra lo que se hizo en cada consulta para tener la historia completa." /> : (
         <ol className="relative space-y-4 border-l-2 border-brand-200 pl-5">
           {datos.map((ev) => (
             <li key={ev.id} className="relative">
               <span className="absolute top-1.5 -left-[27px] size-3 rounded-full bg-brand-600 ring-4 ring-stone-50" aria-hidden="true" />
               <p className="text-sm text-stone-600">{capitalizar(fechaLarga(ev.fecha + 'T12:00:00'))}</p>
-              <p className="font-semibold text-stone-900">{ev.procedimiento}{ev.piezas.length ? ` · piezas ${ev.piezas.join(', ')}` : ''}</p>
+              <p className="font-semibold text-tinta">{ev.procedimiento}{ev.piezas.length ? ` · piezas ${ev.piezas.join(', ')}` : ''}</p>
               {ev.nota && <p className="text-stone-700">{ev.nota}</p>}
             </li>
           ))}
@@ -178,10 +186,10 @@ function PlanTratamiento({ pacienteId }: { pacienteId: string }) {
               {plan.plan_pasos.map((s) => {
                 const E = PASO[s.estado]
                 return (
-                  <li key={s.id} className="flex items-center gap-3 rounded-xl bg-stone-50 p-3">
-                    <span className="font-display text-sm font-bold text-stone-500">S{s.sesion_estimada}</span>
+                  <li key={s.id} className="flex items-center gap-3 rounded-xl bg-lienzo p-3">
+                    <span className="font-display text-sm font-bold text-stone-600">S{s.sesion_estimada}</span>
                     <div className="min-w-0 flex-1">
-                      <p className={`font-semibold ${s.estado === 'hecho' ? 'text-stone-600' : 'text-stone-900'}`}>{s.procedimiento}</p>
+                      <p className={`font-semibold ${s.estado === 'hecho' ? 'text-stone-600' : 'text-tinta'}`}>{s.procedimiento}</p>
                       {s.piezas.length > 0 && <p className="text-sm text-stone-600">Piezas {s.piezas.join(', ')}</p>}
                     </div>
                     <button type="button" onClick={() => cambiar(plan, s.id, E.sig)} aria-label={`${s.procedimiento}: ${E.t}. Cambiar a ${PASO[E.sig].t}`}
@@ -196,7 +204,7 @@ function PlanTratamiento({ pacienteId }: { pacienteId: string }) {
           </article>
         )
       })}
-      {datos.length === 0 && <Vacio icono={<Circle className="size-6" />} titulo="Sin plan de tratamiento" texto="Crea un plan para ordenar los pasos y que el paciente vea su avance." />}
+      {datos.length === 0 && <Vacio icono={<Ilustracion nombre="alDia" />} titulo="Sin plan de tratamiento" texto="Crea un plan para ordenar los pasos y que el paciente vea su avance." />}
       <form onSubmit={nuevoPlan} className="flex flex-col gap-2 sm:flex-row">
         <label htmlFor="plan-titulo" className="sr-only">Nombre del nuevo plan</label>
         <input id="plan-titulo" className={input} placeholder="Nombre del nuevo plan (ej.: Rehabilitación posterior)" value={titulo} onChange={(e) => setTitulo(e.target.value)} />

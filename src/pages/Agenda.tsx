@@ -41,17 +41,17 @@ export function Agenda() {
       } />
 
       <div className="mb-4 flex items-center gap-2">
-        <button type="button" onClick={() => mover(-1)} className="grid size-12 place-items-center rounded-xl border border-stone-300 bg-white" aria-label={vista === 'dia' ? 'Día anterior' : 'Semana anterior'}>
+        <button type="button" onClick={() => mover(-1)} className="grid size-12 place-items-center rounded-xl border border-bio-100 bg-white" aria-label={vista === 'dia' ? 'Día anterior' : 'Semana anterior'}>
           <ChevronLeft className="size-5" aria-hidden="true" />
         </button>
-        <button type="button" onClick={() => setDia(startOfDay(new Date()))} className="min-h-12 rounded-xl border border-stone-300 bg-white px-4 font-semibold">Hoy</button>
-        <button type="button" onClick={() => mover(1)} className="grid size-12 place-items-center rounded-xl border border-stone-300 bg-white" aria-label={vista === 'dia' ? 'Día siguiente' : 'Semana siguiente'}>
+        <button type="button" onClick={() => setDia(startOfDay(new Date()))} className="min-h-12 rounded-xl border border-bio-100 bg-white px-4 font-semibold">Hoy</button>
+        <button type="button" onClick={() => mover(1)} className="grid size-12 place-items-center rounded-xl border border-bio-100 bg-white" aria-label={vista === 'dia' ? 'Día siguiente' : 'Semana siguiente'}>
           <ChevronRight className="size-5" aria-hidden="true" />
         </button>
         {vista === 'dia' && (
           <>
             <label htmlFor="ir-fecha" className="sr-only">Ir a fecha</label>
-            <input id="ir-fecha" type="date" className="ml-auto min-h-12 rounded-xl border border-stone-300 bg-white px-3"
+            <input id="ir-fecha" type="date" className="ml-auto min-h-12 rounded-xl border border-bio-100 bg-white px-3"
               value={`${dia.getFullYear()}-${String(dia.getMonth() + 1).padStart(2, '0')}-${String(dia.getDate()).padStart(2, '0')}`}
               onChange={(e) => e.target.value && setDia(startOfDay(new Date(e.target.value + 'T12:00:00')))} />
           </>
@@ -67,11 +67,11 @@ export function Agenda() {
             const delDia = citas.filter((c) => isSameDay(new Date(c.inicio), d))
             const esHoy = isSameDay(d, new Date())
             return (
-              <section key={d.toISOString()} aria-label={fechaLarga(d)} className={`rounded-2xl border bg-white p-2.5 ${esHoy ? 'border-brand-600 ring-1 ring-brand-600' : 'border-stone-200'}`}>
-                <button type="button" onClick={() => { setDia(d); setVista('dia') }} className="mb-2 flex min-h-11 w-full items-baseline gap-2 rounded-lg px-1 text-left hover:bg-stone-50">
-                  <span className="font-display text-2xl font-extrabold">{d.getDate()}</span>
+              <section key={d.toISOString()} aria-label={fechaLarga(d)} className={`rounded-2xl border bg-white p-2.5 ${esHoy ? 'border-brand-600 ring-1 ring-brand-600' : 'border-bio-100'}`}>
+                <button type="button" onClick={() => { setDia(d); setVista('dia') }} className="mb-2 flex min-h-11 w-full items-baseline gap-2 rounded-lg px-1 text-left hover:bg-lienzo">
+                  <span className="font-display text-2xl font-semibold">{d.getDate()}</span>
                   <span className="text-sm text-stone-600 capitalize">{fechaCorta(d).split(' ')[0]}</span>
-                  <span className="ml-auto text-xs text-stone-500">{delDia.filter((c) => c.estado !== 'cancelada').length} citas</span>
+                  <span className="ml-auto text-xs text-stone-600">{delDia.filter((c) => c.estado !== 'cancelada').length} citas</span>
                 </button>
                 <ul className="space-y-1.5">
                   {delDia.map((c) => {
@@ -79,9 +79,9 @@ export function Agenda() {
                     return (
                       <li key={c.id}>
                         <button type="button" onClick={() => setAbierta(c)}
-                          className={`flex min-h-11 w-full items-center gap-2 rounded-lg border-l-4 bg-stone-50 px-2 py-1.5 text-left text-sm hover:bg-brand-50 ${E.borde}`}>
-                          <span className="font-semibold text-stone-500">{hora(c.inicio)}</span>
-                          <span className={`min-w-0 flex-1 truncate ${c.estado === 'cancelada' ? 'text-stone-500 line-through' : 'text-stone-900'}`}>
+                          className={`flex min-h-11 w-full items-center gap-2 rounded-lg border-l-4 bg-lienzo px-2 py-1.5 text-left text-sm hover:bg-brand-50 ${E.borde}`}>
+                          <span className="font-semibold text-stone-600">{hora(c.inicio)}</span>
+                          <span className={`min-w-0 flex-1 truncate ${c.estado === 'cancelada' ? 'text-stone-600 line-through' : 'text-tinta'}`}>
                             {c.paciente?.nombres.split(' ')[0]} {c.paciente?.apellidos.split(' ')[0]}
                           </span>
                           <E.icono className="size-4 shrink-0 text-stone-600" aria-hidden="true" />
@@ -90,7 +90,7 @@ export function Agenda() {
                       </li>
                     )
                   })}
-                  {delDia.length === 0 && <li className="px-1 text-sm text-stone-500">Sin citas</li>}
+                  {delDia.length === 0 && <li className="px-1 text-sm text-stone-600">Sin citas</li>}
                 </ul>
               </section>
             )

@@ -1,7 +1,8 @@
 # KiruOdonto — instrucciones del proyecto
 
 ## Contexto
-KiruOdonto ("kiru" = diente en quechua) es una app web progresiva (PWA) de gestión de citas e historia clínica para consultorios odontológicos pequeños del sur del Perú. Primer consultorio cliente: **Centro Odontológico Bio Salud-Oral** (Juliaca, Puno). Doctor: **Dr. Javier** (seudónimo). Trabaja con una ayudante.
+Esta app es **el sistema propio del Centro Odontológico Bio Salud-Oral** (Juliaca, Puno): página pública del consultorio + gestión de citas e historia clínica, como app web progresiva (PWA). Doctor: **Dr. Javier** (seudónimo). Trabaja con una asistente.
+**KiruOdonto** ("kiru" = diente en quechua) es quien desarrolla el sistema: solo aparece como firma "Sistema desarrollado por KiruOdonto" en el pie de página y en el acceso del personal. El código sigue preparado para varios consultorios (multi-tenant).
 
 Es el proyecto final del curso **Interacción Humano Computador (UNAP)**. La rúbrica evalúa: arquitectura de información, flujos de interacción, interfaces coherentes e intuitivas, prototipo interactivo funcional, accesibilidad y luego una evaluación SUS + UEQ-S con usuarios reales. Todo lo que construyas debe poder defenderse con principios de IHC (Norman, heurísticas de Nielsen, WCAG 2.2 AA).
 
@@ -35,12 +36,15 @@ Es el proyecto final del curso **Interacción Humano Computador (UNAP)**. La rú
 - Zustand (`src/store/session.ts`): sesión/consultorio (con `persist`) y toasts
 - `vite-plugin-pwa` (manifest, íconos, instalable, funciona offline)
 - `lucide-react` para íconos, `date-fns` para fechas
-- Fuentes: **Plus Jakarta Sans** (títulos) e **Inter** (texto) vía `@fontsource`
+- Fuentes: **Outfit** (títulos) y **DM Sans** (texto) vía `@fontsource-variable`
+- **Framer Motion** para animaciones (con `MotionGlobalConfig.skipAnimations` si el sistema pide reducir movimiento) y **Recharts** para gráficos (Hoy y Reportes)
+- Playwright + `@axe-core/playwright` para auditoría y capturas: `npm run auditoria -- <URL>`
 - Si está disponible la skill `frontend-design`, úsala para la dirección visual.
 
 ## Roles y acceso
-- **Consultorio (login real)**: Supabase Auth con correo + contraseña. Tras crear la cuenta se registra el consultorio con la RPC `registrar_consultorio` (rol doctor o asistente).
-- **Probar demo**: inicio de sesión **anónimo** de Supabase + RPC `crear_consultorio_demo()`, que clona el seed (`private.sembrar_demo`) en un consultorio demo propio ("Bio Salud-Oral", Dr. Javier). Cada evaluador tiene datos aislados. **"Restablecer demo"** (Ajustes) llama a `restablecer_demo()`, que borra y vuelve a sembrar con fechas relativas a hoy.
+- **Personal (login real, SIN registro público)** en `/consultorio`: Supabase Auth con correo + contraseña. La cuenta del doctor se crea desde Supabase y se vincula con `private.vincular_doctor(email, nombre)` (ver `docs/crear-cuenta-doctor.md`). El doctor invita a su asistente en **Ajustes → Equipo** (Edge Function `invitar-asistente`: crea la cuenta con contraseña temporal; `perfiles.debe_cambiar_clave` obliga a cambiarla en `/consultorio/clave`). `quitar_asistente()` le quita el acceso.
+- **Demo para evaluadores** en `/demo` (ruta **no enlazada** desde ninguna parte): inicio de sesión **anónimo** + `crear_consultorio_demo()`, que clona el seed (`private.sembrar_demo`, 30 días hacia atrás y 7 hacia adelante) en un consultorio demo propio. Banner fijo "Modo demostración · datos ficticios". **"Restablecer demo"** (Ajustes) llama a `restablecer_demo()`.
+- **Página pública** (`/`): datos del consultorio real (slug `bio-salud-oral`, `VITE_CONSULTORIO_SLUG`) vía RPC pública `consultorio_publico(slug)`: identidad, horario configurado y próximos horarios libres en vivo.
 - **Paciente (sin cuenta)**: entra por enlace con el **token único de su cita** (`/p/:token`) o con DNI + código de 4 dígitos (`portal_acceso`). Confirmar y reprogramar son RPC `security definer` que validan el token (`portal_cita`, `portal_confirmar`, `portal_horarios_libres`, `portal_reprogramar`); el cambio llega a la agenda por **Supabase Realtime**. También se abre WhatsApp hacia el consultorio.
 
 ## Estados de cita (siempre color + ícono + texto, nunca solo color)
@@ -55,19 +59,22 @@ Es el proyecto final del curso **Interacción Humano Computador (UNAP)**. La rú
 
 ## Mapa de rutas (arquitectura de información)
 ```
-/                     Landing de KiruOdonto (vender + "Probar demo")
-/acceso               Consultorio (Probar demo | correo + contraseña) | Paciente (DNI + código)
-/app/hoy              Inicio del consultorio
+/                     Página pública de Bio Salud-Oral: hero, horarios libres en vivo, servicios, horario, mapa, "Pedir cita por WhatsApp", "Ver mi cita"
+/paciente             "Ver mi cita": 3 pasos ilustrados + DNI y código de 4 dígitos (el código llega en el recordatorio)
+/consultorio          Acceso del personal (correo + contraseña). /consultorio/clave: cambiar contraseña temporal
+/demo                 Demo anónima para evaluadores (no enlazada)
+/app/hoy              Inicio del consultorio (siguiente paciente, indicadores, mini gráfico, agenda del día)
+/app/reportes         Citas por día, asistencia vs. inasistencia, ocupación, motivos (7 o 30 días)
 /app/agenda           Agenda día / semana
 /app/confirmaciones   Citas de mañana para confirmar por WhatsApp
 /app/espera           Lista de espera
 /app/recall           Pacientes que deben volver a control
 /app/pacientes        Directorio + buscador
 /app/pacientes/:id    Ficha: [Odontograma] [Evolución] [Plan de tratamiento] [Datos y alertas]
-/app/ajustes          Datos del consultorio, horario de atención, Restablecer demo
+/app/ajustes          Datos del consultorio (dirección, WhatsApp, mapa), horario, Equipo, Restablecer demo
 /p/:token             Portal del paciente: [Mi cita] [Mi tratamiento] [Indicaciones]
 ```
-Navegación consultorio: **barra inferior en móvil** (Hoy, Agenda, Pacientes, Más) y **barra lateral en ≥1024 px**. Botón flotante "+ Nueva cita" en la zona del pulgar.
+Navegación consultorio: **barra inferior flotante en móvil** (Hoy, Agenda, Pacientes, Más) y **barra superior en píldoras en ≥1024 px** (Reportes y Confirmaciones visibles desde 1280 px). Botón flotante "+ Nueva cita" en la zona del pulgar.
 
 ## Módulos (construir en este orden)
 
@@ -101,12 +108,18 @@ Navegación consultorio: **barra inferior en móvil** (Hoy, Agenda, Pacientes, M
 16. **Capturas para el informe** con Playwright en `docs/capturas/` (móvil 390×844 y escritorio 1440×900) de: landing, acceso, hoy, agenda (con horario bloqueado visible), nueva cita, pacientes, ficha con odontograma, confirmaciones, lista de espera, recall, portal del paciente.
 17. `docs/decisiones-ux.md`: tabla "Decisión de diseño → principio (Norman/Nielsen/WCAG) → dónde se ve en la app". Será insumo del informe.
 
-## Dirección visual (design tokens en `tailwind.config`)
-- Identidad: moderna, cálida y clínica sin verse de hospital genérico. Nada de degradados morados ni plantillas genéricas.
-- Primario: teal profundo (~`#0F766E`; variantes 50–900). Acento: coral (~`#F2545B`) solo para alertas y peligro. Éxito verde, advertencia ámbar, información azul. Neutros cálidos (stone).
-- Radios 12–16 px, sombras suaves, mucho espacio en blanco, jerarquía tipográfica clara.
-- Logo de KiruOdonto: isotipo de un diente estilizado con un detalle de inspiración andina (chakana o líneas tipo textil) en SVG; también se usa como ícono de la PWA. Dentro de la app se muestra "Bio Salud-Oral" como consultorio.
-- Microinteracciones discretas (transiciones de 150–200 ms).
+### Fase 5 — Sistema propio de Bio Salud-Oral (hecha)
+18. Rebranding a Bio Salud-Oral con el logo definitivo; KiruOdonto solo como firma.
+19. Entrada por rol: `/`, `/paciente`, `/consultorio`, `/demo` (no enlazada). Sin registro público; invitación de asistentes desde Ajustes.
+20. Framer Motion, Recharts (Hoy + Reportes), odontograma anatómico con vista ampliada de 5 caras, ilustraciones y skeletons.
+21. Capturas en `docs/capturas/` con horario de atención simulado (reloj a las 10:40, hora de Lima) para que se vea "Siguiente paciente".
+
+## Dirección visual: Opción 3 "Bio" (design tokens en `src/index.css`, `@theme`)
+- Elegida entre 3 propuestas (`docs/propuestas/`, ver README): fresca y cercana, tipo Doctolib o One Medical. Formas redondas, botones en píldora, tarjetas flotantes, navegación superior en píldoras en escritorio y barra inferior flotante + botón "+" en móvil.
+- Paleta del logo: `bio-*` de #12A37F (menta) a #0B4D3B (verde oscuro), lienzo #F1F7F4, tinta #0D2B26. `brand-*` es un alias de `bio-*`. Brillo amarillo `sol-*` solo como acento (nunca texto sobre blanco). **Coral solo para alertas médicas y peligro.** Texto gris mínimo `stone-600` (contraste AA sobre el lienzo).
+- **Logo**: `src/components/Logo.tsx` es el único origen (variantes `principal`, `horizontal`, `isotipo`). Es el redibujo de `docs/logo/logo-referencia.png` (arriba a la izquierda): diente de trazo continuo con degradado, sonrisa y brillo amarillo. El isotipo (`public/isotipo.svg`) se usa para el favicon, los íconos de la PWA y la barra superior en móvil.
+- Ilustraciones SVG propias (`src/components/Ilustraciones.tsx`) para servicios, estados vacíos y pasos del paciente. Skeletons de carga (`Esqueleto`).
+- Animaciones con propósito (150–350 ms): transiciones de página, cascadas, contadores, cambio de estado, toasts y modales. Todas se omiten con `prefers-reduced-motion`.
 
 ## Calidad
 - `npm run build` sin errores ni warnings de TypeScript antes de cada push.
@@ -115,4 +128,4 @@ Navegación consultorio: **barra inferior en móvil** (Hoy, Agenda, Pacientes, M
 - Al terminar cada fase: despliega, comparte la URL y un resumen breve de lo hecho y lo pendiente.
 
 ## Fuera de alcance ahora
-Pagos/precios, facturación, notificaciones push, radiografías e imágenes, invitar a varios usuarios a un mismo consultorio desde la app, el informe (se hace después, en otra etapa).
+Pagos/precios, facturación, notificaciones push, radiografías e imágenes, recuperación de contraseña por correo (requiere SMTP propio), el informe (se hace después, en otra etapa).

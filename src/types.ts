@@ -19,6 +19,18 @@ export interface Consultorio {
   whatsapp: string
   horario: Horario
   es_demo: boolean
+  slug: string | null
+  mapa_query: string
+}
+
+export interface ConsultorioPublico {
+  nombre: string
+  ciudad: string
+  direccion: string
+  whatsapp: string
+  horario: Horario
+  mapa_query: string
+  libres: string[]
 }
 
 export interface Perfil {
@@ -26,6 +38,8 @@ export interface Perfil {
   consultorio_id: string
   nombre: string
   rol: Rol
+  email: string
+  debe_cambiar_clave: boolean
 }
 
 export interface Paciente {
@@ -62,7 +76,7 @@ export interface Cita {
   nota: string
   token: string
   recordatorio_at: string | null
-  paciente?: Pick<Paciente, 'id' | 'nombres' | 'apellidos' | 'celular' | 'alergias' | 'antecedentes' | 'dni'>
+  paciente?: Pick<Paciente, 'id' | 'nombres' | 'apellidos' | 'celular' | 'alergias' | 'antecedentes' | 'dni'> & { codigo_acceso?: string }
 }
 
 export interface Hallazgo {

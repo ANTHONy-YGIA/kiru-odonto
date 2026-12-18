@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bio Salud-Oral · Propuesta 1 · Consulta precisa</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="comun.css" />
+<style>
+  :root {
+    --tinta: #0f1729; --tinta-suave: #5b6476; --fondo: #f6f7f9; --superficie: #fff; --borde: #e4e7ec;
+    --marca: #1f4fd1; --marca-700: #183fa8; --marca-50: #eef3ff; --aqua: #0f8f97;
+    --rojo-clin: #d93036; --azul-clin: #1f4fd1;
+    --corona: #fff; --corona-alerta: #fff1f1; --raiz: #f1f3f7; --cara: #fff; --trazo: #8a93a6;
+    --hover-pieza: #f2f4f8; --sel-pieza: #eef3ff; --sel-borde: #1f4fd1; --sel-anillo: #d6e1ff; --toggle-fondo: #eef0f4;
+    --barra: #c9d6fb; --il1: #1f4fd1; --il2: #0f8f97; --pin: #1f4fd1;
+    --mapa-fondo: #eef1f6; --mapa-calle: #fff; --mapa-agua: #d6e6f5;
+    --radio-chip: 8px;
+    font-family: Geist, ui-sans-serif, system-ui, sans-serif; color: var(--tinta); background: var(--fondo);
+    font-feature-settings: 'tnum' 1; -webkit-font-smoothing: antialiased;
+  }
+  body { background: var(--fondo); font-size: 15px; line-height: 1.5; }
+  h1, h2, h3 { letter-spacing: -0.025em; margin: 0; }
+  a { color: inherit; text-decoration: none; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 8px; font-weight: 600; font-size: 14.5px; border: 1px solid transparent; }
+  .btn-p { background: var(--marca); color: #fff; box-shadow: 0 1px 0 rgb(255 255 255 / .2) inset, 0 1px 2px rgb(15 23 41 / .2); }
+  .btn-s { background: var(--superficie); border-color: var(--borde); color: var(--tinta); box-shadow: 0 1px 2px rgb(15 23 41 / .05); }
+  .btn-wa { background: #157a3f; color: #fff; }
+  .card { background: var(--superficie); border: 1px solid var(--borde); border-radius: 12px; }
+  .muted { color: var(--tinta-suave); }
+
+  /* Logo */
+  .logo { display: inline-flex; align-items: center; gap: 10px; }
+  .logo b { display: block; font-size: 16px; letter-spacing: -0.02em; line-height: 1.1; }
+  .logo small { display: block; font-size: 11.5px; color: var(--tinta-suave); line-height: 1.2; }
+
+  /* ---- Pública ---- */
+  .pub-nav { display: flex; align-items: center; justify-content: space-between; padding: 18px 56px; border-bottom: 1px solid var(--borde); background: var(--superficie); }
+  .pub-nav nav { display: flex; gap: 28px; font-size: 14px; color: var(--tinta-suave); font-weight: 500; }
+  .hero { display: grid; grid-template-columns: 1.15fr .85fr; gap: 56px; padding: 64px 56px 56px; align-items: center; background: var(--superficie); border-bottom: 1px solid var(--borde); }
+  .hero .lugar { display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; font-weight: 500; color: var(--tinta-suave); padding: 5px 10px; border: 1px solid var(--borde); border-radius: 999px; }
+  .hero .lugar i { width: 7px; height: 7px; border-radius: 50%; background: #16a34a; display: inline-block; }
+  .hero h1 { font-size: 52px; line-height: 1.04; font-weight: 600; margin: 20px 0 16px; max-width: 13ch; }
+  .hero p.sub { font-size: 17px; color: var(--tinta-suave); max-width: 46ch; margin: 0 0 28px; }
+  .hero .acciones { display: flex; gap: 10px; flex-wrap: wrap; }
+  .slots { padding: 18px; }
+  .slots h2 { font-size: 15px; font-weight: 600; display: flex; justify-content: space-between; align-items: center; }
+  .slots h2 span { font-size: 12px; color: var(--tinta-suave); font-weight: 500; display: inline-flex; gap: 6px; align-items: center; }
+  .slots h2 span i { width: 6px; height: 6px; background: #16a34a; border-radius: 50%; display: inline-block; }
+  .slot { display: flex; align-items: center; gap: 12px; padding: 11px 0; border-top: 1px solid var(--borde); }
+  .slot:first-of-type { border-top: 0; }
+  .slot .dia { width: 64px; font-size: 13px; color: var(--tinta-suave); }
+  .slot .hr { font-size: 18px; font-weight: 600; flex: 1; }
+  .slot .pedir { font-size: 13px; font-weight: 600; color: var(--marca); display: inline-flex; align-items: center; gap: 4px; }
+  .slots .pie { margin-top: 12px; padding-top: 12px; border-top: 1px dashed var(--borde); font-size: 12.5px; color: var(--tinta-suave); }
+  .sec { padding: 56px; }
+  .sec > h2 { font-size: 28px; font-weight: 600; margin-bottom: 6px; }
+  .sec > p.muted { margin: 0 0 28px; }
+  .serv { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; background: var(--borde); border: 1px solid var(--borde); border-radius: 12px; overflow: hidden; }
+  .serv article { background: var(--superficie); padding: 22px; display: flex; gap: 16px; align-items: flex-start; }
+  .serv h3 { font-size: 16px; font-weight: 600; margin: 4px 0 4px; }
+  .serv p { margin: 0; font-size: 14px; color: var(--tinta-suave); }
+  .serv .ilu { background: var(--marca-50); border-radius: 10px; padding: 4px; }
+  .dos { display: grid; grid-template-columns: .8fr 1.2fr; gap: 20px; }
+  .horario { padding: 22px; }
+  .horario h3, .ubic h3 { font-size: 16px; font-weight: 600; margin-bottom: 12px; }
+  .horario dl { margin: 0; }
+  .horario div { display: flex; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--borde); font-size: 14px; }
+  .horario dt { color: var(--tinta-suave); }
+  .horario dd { margin: 0; font-weight: 500; }
+  .ubic { overflow: hidden; display: grid; grid-template-columns: 1fr 1fr; }
+  .ubic .txt { padding: 22px; display: flex; flex-direction: column; gap: 6px; }
+  .ubic .txt .btn { margin-top: auto; align-self: flex-start; }
+  .pie-pub { display: flex; justify-content: space-between; padding: 22px 56px; border-top: 1px solid var(--borde); font-size: 13px; color: var(--tinta-suave); background: var(--superficie); }
+  .es-movil .pub-nav { padding: 14px 18px; }
+  .es-movil .pub-nav nav { display: none; }
+  .es-movil .hero { grid-template-columns: 1fr; padding: 28px 18px; gap: 28px; }
+  .es-movil .hero h1 { font-size: 36px; }
+  .es-movil .hero p.sub { font-size: 16px; }
+  .es-movil .hero .acciones .btn { flex: 1 1 100%; min-height: 50px; }
+  .es-movil .sec { padding: 32px 18px; }
+  .es-movil .serv { grid-template-columns: 1fr; }
+  .es-movil .dos, .es-movil .ubic { grid-template-columns: 1fr; }
+  .es-movil .ubic .mapa { height: 170px; }
+  .es-movil .pie-pub { flex-direction: column; gap: 4px; padding: 20px 18px 28px; }
+
+  /* ---- App ---- */
+  .app { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+  .side { background: var(--superficie); border-right: 1px solid var(--borde); padding: 16px 12px; display: flex; flex-direction: column; gap: 14px; }
+  .side .logo { padding: 4px 8px 6px; }
+  .buscar { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 10px; border: 1px solid var(--borde); border-radius: 8px; color: var(--tinta-suave); font-size: 13.5px; background: var(--fondo); }
+  .buscar kbd { margin-left: auto; font: 500 11px Geist; border: 1px solid var(--borde); border-radius: 4px; padding: 1px 5px; background: #fff; }
+  .navl { display: flex; flex-direction: column; gap: 1px; }
+  .navl a { display: flex; align-items: center; gap: 10px; height: 36px; padding: 0 10px; border-radius: 7px; font-size: 14px; font-weight: 500; color: #3b4456; }
+  .navl a.on { background: var(--marca-50); color: var(--marca-700); }
+  .navl a .n { margin-left: auto; font-size: 11.5px; font-weight: 600; background: #fff4db; color: #8a5a00; border-radius: 999px; padding: 1px 7px; }
+  .navl .sep { height: 1px; background: var(--borde); margin: 8px 6px; }
+  .yo { margin-top: auto; display: flex; align-items: center; gap: 10px; padding: 8px; border-top: 1px solid var(--borde); font-size: 13px; }
+  .av { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-weight: 600; font-size: 12.5px; background: var(--marca-50); color: var(--marca-700); }
+  .main { padding: 28px 40px 40px; min-width: 0; }
+  .cab { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; margin-bottom: 22px; }
+  .cab .fecha { font-size: 13.5px; color: var(--tinta-suave); }
+  .cab h1 { font-size: 26px; font-weight: 600; }
+  .sig { display: grid; grid-template-columns: auto 1fr auto; gap: 20px; align-items: center; padding: 18px 20px; border-left: 3px solid var(--marca); }
+  .sig .hora { font-size: 34px; font-weight: 600; letter-spacing: -0.03em; line-height: 1; }
+  .sig .hora small { display: block; font-size: 12.5px; font-weight: 500; color: var(--marca); letter-spacing: 0; margin-top: 6px; }
+  .sig .quien b { display: block; font-size: 18px; letter-spacing: -0.015em; }
+  .alerta { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: #a3161c; background: #fff0f0; border: 1px solid #ffd2d2; border-radius: 6px; padding: 3px 8px; margin-top: 6px; }
+  .sig .acc { display: flex; gap: 8px; }
+  .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 16px 0; }
+  .kpi { padding: 14px 16px; }
+  .kpi p { margin: 0; font-size: 13px; color: var(--tinta-suave); }
+  .kpi b { display: block; font-size: 28px; font-weight: 600; letter-spacing: -0.03em; margin: 4px 0 2px; }
+  .kpi span { font-size: 12px; color: var(--tinta-suave); }
+  .grid2 { display: grid; grid-template-columns: 1.6fr 1fr; gap: 16px; }
+  .panel { padding: 16px 18px; }
+  .panel h2 { font-size: 15px; font-weight: 600; display: flex; justify-content: space-between; margin-bottom: 10px; }
+  .panel h2 a { font-size: 13px; color: var(--marca); font-weight: 500; }
+  .tl { list-style: none; margin: 0; padding: 0; }
+  .tl li { display: grid; grid-template-columns: 52px 1fr auto; gap: 12px; align-items: center; padding: 9px 0; border-top: 1px solid var(--borde); font-size: 14px; }
+  .tl li:first-child { border-top: 0; }
+  .tl .h { color: var(--tinta-suave); font-weight: 500; }
+  .tl .n b { font-weight: 600; display: block; }
+  .tl .n span { font-size: 12.5px; color: var(--tinta-suave); }
+  .tl li.ahora { background: linear-gradient(90deg, var(--marca-50), transparent); margin: 0 -18px; padding: 9px 18px; }
+  .tl li.libre .n { color: var(--marca); font-weight: 500; display: flex; align-items: center; gap: 6px; border: 1px dashed #b8c8f5; border-radius: 7px; padding: 6px 10px; }
+  .tl li.fuera .n { color: var(--tinta-suave); display: flex; gap: 6px; align-items: center; font-size: 13px; }
+  .tl li.cancelada .n b { text-decoration: line-through; color: var(--tinta-suave); }
+  .badge { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 6px; }
+  .b-ambar { background: #fff6e0; color: #7a4d00; } .b-verde { background: #e8f7ee; color: #146534; } .b-azul { background: #eaf1ff; color: #1b3f9e; } .b-gris { background: #f0f1f4; color: #565e6e; text-decoration: line-through; } .b-rojo { background: #fff0f0; color: #a3161c; }
+  .mini-al { color: #a3161c; font-size: 12px; font-weight: 600; display: inline-flex; gap: 4px; align-items: center; }
+  .leyenda-b { display: flex; gap: 14px; font-size: 12px; color: var(--tinta-suave); margin-top: 6px; }
+  .leyenda-b i { width: 9px; height: 9px; border-radius: 3px; display: inline-block; margin-right: 5px; vertical-align: -1px; }
+  .motivos { list-style: none; margin: 14px 0 0; padding: 14px 0 0; border-top: 1px solid var(--borde); display: grid; gap: 8px; font-size: 13px; }
+  .motivos li { display: grid; grid-template-columns: 96px 1fr 22px; gap: 8px; align-items: center; }
+  .motivos span.bar { height: 6px; border-radius: 3px; background: var(--marca); opacity: .8; }
+  /* móvil app */
+  .top-m { display: none; }
+  .bottom { display: none; }
+  .es-movil .app { grid-template-columns: 1fr; }
+  .es-movil .side { display: none; }
+  .es-movil .top-m { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; background: var(--superficie); border-bottom: 1px solid var(--borde); position: sticky; top: 0; z-index: 2; }
+  .es-movil .main { padding: 18px 16px 120px; }
+  .es-movil .cab { margin-bottom: 14px; }
+  .es-movil .cab .btn { display: none; }
+  .es-movil .cab h1 { font-size: 22px; }
+  .es-movil .sig { grid-template-columns: auto 1fr; padding: 16px; gap: 14px; }
+  .es-movil .sig .acc { grid-column: 1 / -1; }
+  .es-movil .sig .acc .btn { flex: 1; }
+  .es-movil .sig .hora { font-size: 28px; }
+  .es-movil .kpis { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .es-movil .kpi b { font-size: 24px; }
+  .es-movil .grid2 { grid-template-columns: 1fr; }
+  .es-movil .bottom { display: grid; grid-template-columns: repeat(4, 1fr); position: fixed; inset: auto 0 0 0; background: var(--superficie); border-top: 1px solid var(--borde); padding: 6px 0 18px; z-index: 3; }
+  .bottom a { display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 11.5px; font-weight: 500; color: var(--tinta-suave); padding: 6px 0; }
+  .bottom a.on { color: var(--marca); }
+  .fab { position: fixed; right: 16px; bottom: 86px; z-index: 3; display: none; }
+  .es-movil .fab { display: inline-flex; border-radius: 999px; min-height: 52px; padding: 0 20px 0 16px; box-shadow: 0 10px 24px -8px rgb(31 79 209 / .6); }
+
+  /* Ficha */
+  .migas { font-size: 13px; color: var(--tinta-suave); display: flex; gap: 6px; align-items: center; margin-bottom: 14px; }
+  .banner { display: flex; gap: 10px; align-items: center; padding: 10px 14px; border-radius: 10px; background: #fff0f0; border: 1px solid #ffd2d2; color: #a3161c; font-size: 14px; margin-bottom: 16px; }
+  .pac { display: flex; align-items: center; gap: 14px; margin-bottom: 18px; }
+  .pac .av { width: 48px; height: 48px; font-size: 16px; border-radius: 12px; }
+  .pac h1 { font-size: 24px; font-weight: 600; }
+  .pac p { margin: 2px 0 0; font-size: 13.5px; color: var(--tinta-suave); }
+  .pac .acc { margin-left: auto; display: flex; gap: 8px; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--borde); margin-bottom: 18px; }
+  .tabs a { padding: 10px 12px; font-size: 14px; font-weight: 500; color: var(--tinta-suave); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tabs a.on { color: var(--tinta); border-color: var(--marca); }
+  .ficha-grid { display: grid; grid-template-columns: 1fr; gap: 16px; }
+  .zoom-card .zoom { flex-direction: row !important; align-items: center !important; }
+  .odo-card { padding: 18px; }
+  .odo-card .barra-h { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .odo-card .odo { margin-top: 10px; padding: 12px 0; border-top: 1px solid var(--borde); }
+  .zoom-card { padding: 18px; }
+  .zoom-card .zoom { flex-direction: column; align-items: stretch; }
+  .zoom-card .zoom-diente { justify-content: center; background: var(--fondo); border-radius: 10px; padding: 12px; }
+  .leyenda { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 12px; font-size: 12.5px; color: var(--tinta-suave); }
+  .leyenda span { display: inline-flex; align-items: center; gap: 6px; }
+  .es-movil .pac .acc { display: none; }
+  .es-movil .tabs { overflow-x: auto; }
+  .es-movil .tabs a { white-space: nowrap; }
+  .es-movil .ficha-grid { grid-template-columns: 1fr; }
+  .es-movil .odo-card { padding: 14px; }
+  .es-movil .paleta { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 4px; }
+  .es-movil .chip-h { white-space: nowrap; }
+  .es-movil .zoom-card .zoom { flex-direction: row; }
+
+  /* Tablero */
+  html.tablero body { background: #eceef2; }
+  .tb-cab { display: grid; grid-template-columns: 1fr auto; gap: 40px; align-items: end; }
+  .tb-cab h1 { font-size: 40px; font-weight: 600; }
+  .tb-cab p { max-width: 70ch; color: var(--tinta-suave); }
+  .tb-logo { background: #fff; border: 1px solid var(--borde); border-radius: 16px; padding: 28px 36px; display: flex; gap: 28px; align-items: center; }
+  .tb-sw { display: flex; gap: 8px; margin-top: 14px; }
+  .tb-sw span { width: 40px; height: 40px; border-radius: 10px; border: 1px solid rgb(0 0 0 / .08); }
+  .tb-tipo { margin-top: 10px; font-size: 13px; color: var(--tinta-suave); }
+</style>
+</head>
+<body>
+<script src="comun.js"></script>
+<script>
+const logo = (s = 36, txt = true) => `<span class="logo"><svg width="${s}" height="${s}" viewBox="0 0 40 40" aria-hidden="true">
+    <rect width="40" height="40" rx="10" fill="var(--marca)"/>
+    <path d="M11 11.5c0-4 4-5.2 7-3.6 1.3.7 2.7.7 4 0 3-1.6 7-.4 7 3.6 0 4.8-2.2 7.7-3 12.3-.8 4.6-1.6 9-3.6 9-2 0-1.8-6-3.4-6s-1.4 6-3.4 6c-2 0-2.8-4.4-3.6-9-.8-4.6-3-7.5-3-12.3z" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M14.5 15.5q5.5 4.6 11 0" fill="none" stroke="#8fe3e8" stroke-width="2.2" stroke-linecap="round"/></svg>
+    ${txt ? `<span><small>Centro Odontológico</small><b>Bio Salud-Oral</b></span>` : ''}</span>`
+const E = (e) => { const [t, c, i] = ESTADOS[e]; return `<span class="badge b-${c}">${ic(i, 13)}${t}</span>` }
+
+function shell(m, activo, contenido) {
+  const items = [['home', 'Hoy'], ['cal', 'Agenda'], ['users', 'Pacientes'], ['chart', 'Reportes']]
+  const mas = [['msg', 'Confirmaciones', 4], ['clock', 'Lista de espera'], ['undo', 'Recall'], ['gear', 'Ajustes']]
+  return `<div class="app">
+    <aside class="side">${logo(32)}
+      <div class="buscar">${ic('search', 15)}Buscar paciente o DNI<kbd>/</kbd></div>
+      <nav class="navl" aria-label="Principal">${items.map(([i, t]) => `<a class="${t === activo ? 'on' : ''}" href="#">${ic(i, 17)}${t}</a>`).join('')}<span class="sep"></span>${mas.map(([i, t, n]) => `<a href="#">${ic(i, 17)}${t}${n ? `<span class="n">${n}</span>` : ''}</a>`).join('')}</nav>
+      <div class="yo"><span class="av">DJ</span><div><b>Dr. Javier</b><div class="muted" style="font-size:12px">Doctor · Bio Salud-Oral</div></div></div>
+    </aside>
+    <header class="top-m">${logo(30)}<span>${ic('bell', 22)}</span></header>
+    <main class="main">${contenido}</main>
+    <nav class="bottom" aria-label="Principal">${[['home', 'Hoy'], ['cal', 'Agenda'], ['users', 'Pacientes'], ['menu', 'Más']].map(([i, t]) => `<a class="${t === activo ? 'on' : ''}" href="#">${ic(i, 22)}${t}</a>`).join('')}</nav>
+    <a class="btn btn-p fab" href="#">${ic('plus', 20)}Nueva cita</a>
+  </div>`
+}
+
+window.TEMA = {
+  publica: (m) => `
+    <header class="pub-nav">${logo(m ? 34 : 38)}<nav><a href="#">Servicios</a><a href="#">Horario</a><a href="#">Ubicación</a></nav><a class="btn btn-s" href="#">${ic('cal', 17)}Ver mi cita</a></header>
+    <main>
+      <section class="hero">
+        <div>
+          <span class="lugar"><i></i>Atendiendo hoy hasta las 19:00 · Juliaca</span>
+          <h1>Atención dental puntual, con tu historia siempre a mano.</h1>
+          <p class="sub">En Bio Salud-Oral agendamos sin cruces de horario, te recordamos tu cita por WhatsApp y el doctor ve tu historia clínica completa en segundos.</p>
+          <div class="acciones"><a class="btn btn-p" href="#" style="min-height:48px;padding:0 20px">${icWa(18)}Pedir cita por WhatsApp</a><a class="btn btn-s" href="#" style="min-height:48px;padding:0 20px">${ic('cal', 17)}Ver mi cita</a></div>
+        </div>
+        <div class="card slots">
+          <h2>Próximos horarios libres<span><i></i>En vivo</span></h2>
+          ${D.libres.map(([d, h]) => `<div class="slot"><span class="dia">${d}</span><span class="hr">${h}</span><a class="pedir" href="#">Pedir ${ic('chev', 14)}</a></div>`).join('')}
+          <p class="pie">Se toman de la agenda del consultorio. Al pedir, se abre WhatsApp con el horario elegido.</p>
+        </div>
+      </section>
+      <section class="sec"><h2>Servicios</h2><p class="muted">Tratamientos para toda la familia, con un plan claro en cada paso.</p>
+        <div class="serv">${D.servicios.map(([k, t, d]) => `<article><span class="ilu">${ilus(k, 52)}</span><div><h3>${t}</h3><p>${d}</p></div></article>`).join('')}</div>
+      </section>
+      <section class="sec" style="padding-top:0"><div class="dos">
+        <div class="card horario"><h3>Horario de atención</h3><dl>${D.horario.map(([d, h]) => `<div><dt>${d}</dt><dd>${h}</dd></div>`).join('')}</dl></div>
+        <div class="card ubic"><div class="txt"><h3>Cómo llegar</h3><p style="margin:0;font-weight:500">${D.consultorio.direccion}</p><p class="muted" style="margin:0">${D.consultorio.ciudad}</p><a class="btn btn-s" href="#">${ic('pin', 16)}Abrir en Google Maps</a></div>${mapa()}</div>
+      </div></section>
+    </main>
+    <footer class="pie-pub"><span>© 2026 Centro Odontológico Bio Salud-Oral · Juliaca</span><span>Sistema desarrollado por KiruOdonto</span></footer>`,
+
+  hoy: (m) => shell(m, 'Hoy', `
+    <div class="cab"><div><p class="fecha" style="margin:0">Jueves 18 de diciembre</p><h1>Buenos días, Dr. Javier</h1></div><a class="btn btn-p" href="#">${ic('plus', 18)}Nueva cita</a></div>
+    <section class="card sig" aria-label="Siguiente paciente">
+      <div class="hora">${D.siguiente.hora}<small>${D.siguiente.en}</small></div>
+      <div class="quien"><span class="muted" style="font-size:12.5px">Siguiente paciente</span><b>${D.siguiente.nombre}</b><span class="muted">${D.siguiente.motivo} · ${D.siguiente.dur}</span><br><span class="alerta">${ic('alert', 14)}${D.siguiente.alerta}</span></div>
+      <div class="acc"><a class="btn btn-s" href="#">Abrir ficha</a><a class="btn btn-wa" href="#">${icWa(16)}Recordar</a></div>
+    </section>
+    <section class="kpis">${D.kpis.map(([t, n, s]) => `<div class="card kpi"><p>${t}</p><b>${n}</b><span>${s}</span></div>`).join('')}</section>
+    <div class="grid2">
+      <section class="card panel"><h2>Agenda de hoy<a href="#">Ver semana</a></h2><ol class="tl">${D.hoy.map((c) => c.fuera ? `<li class="fuera"><span class="h">${c.h}</span><span class="n">${ic('lock', 14)}${c.fuera}</span><span></span></li>` : c.libre ? `<li class="libre"><span class="h">${c.h}</span><span class="n">${ic('plus', 15)}Libre · agendar aquí</span><span></span></li>` : `<li class="${c.ahora ? 'ahora' : ''} ${c.e}"><span class="h">${c.h}</span><span class="n"><b>${c.n}</b><span>${c.m}${c.a ? ` · <span class="mini-al">${ic('alert', 12)}${c.a}</span>` : ''}</span></span>${E(c.e)}</li>`).join('')}</ol></section>
+      <section class="card panel"><h2>Esta semana<a href="#">Reportes</a></h2>${barras(110)}<div class="leyenda-b"><span><i style="background:var(--barra)"></i>Atendidas</span><span><i style="background:var(--rojo-clin)"></i>Inasistencias</span></div>
+        <ul class="motivos">${[['Control', 18], ['Limpieza', 14], ['Curación', 11], ['Endodoncia', 6]].map(([t, n]) => `<li><span>${t}</span><span class="bar" style="width:${n * 5}%"></span><b>${n}</b></li>`).join('')}</ul></section>
+    </div>`),
+
+  ficha: (m) => shell(m, 'Pacientes', `
+    <p class="migas"><a href="#">Pacientes</a>${ic('chev', 14)}<span>${D.paciente.nombre}</span></p>
+    <div class="banner" role="note">${ic('alert', 18)}<b>Alerta médica:</b> ${D.paciente.alerta}</div>
+    <div class="pac"><span class="av">JM</span><div><h1>${D.paciente.nombre}</h1><p>DNI ${D.paciente.dni} · ${D.paciente.edad} años · ${D.paciente.cel}</p></div><div class="acc"><a class="btn btn-s" href="#">${ic('plus', 16)}Nueva cita</a><a class="btn btn-wa" href="#">${icWa(16)}Recordar cita</a></div></div>
+    <nav class="tabs"><a class="on" href="#">Odontograma</a><a href="#">Evolución</a><a href="#">Plan de tratamiento</a><a href="#">Datos y alertas</a></nav>
+    <div class="ficha-grid">
+      <section class="card odo-card"><div class="barra-h"><b style="font-size:14px">Hallazgo</b><a class="btn btn-s" href="#" style="min-height:36px">${ic('undo', 15)}Deshacer</a></div>${paleta('caries')}${odontograma({ movil: m })}
+        <div class="leyenda"><span><i class="pto rojo"></i>Rojo: por tratar</span><span><i class="pto azul"></i>Azul: realizado</span></div></section>
+      <section class="card zoom-card">${zoomPieza(26)}</section>
+    </div>`),
+
+  tablero: () => `<header class="tb-cab"><div><p class="muted" style="margin:0 0 6px">Propuesta 1 de 3 · Bio Salud-Oral</p><h1>Consulta precisa</h1>
+      <p>Un producto de salud sobrio y exacto, en la línea de Linear o Cal.com. Superficies blancas, bordes finos, azul cobalto clínico y números tabulares. La portada muestra los horarios libres reales, para que el paciente vea que hay espacio antes de escribir. Logo: el diente se dibuja con una sola línea continua y la curva de una sonrisa le da carácter.</p>
+      <div class="tb-sw"><span style="background:#1f4fd1"></span><span style="background:#0f8f97"></span><span style="background:#0f1729"></span><span style="background:#f6f7f9"></span><span style="background:#d93036"></span></div>
+      <p class="tb-tipo">Tipografía: Geist (títulos y texto) · Radios 8–12 px · Bordes de 1 px</p></div>
+      <div class="tb-logo">${logo(72, false)}<div>${logo(44)}</div></div></header>`,
+}
+montar()
+</script>
+</body>
+</html>

@@ -46,3 +46,20 @@ El CLAUDE.md original decía "sin backend" y "PIN 1234". Por instrucción poster
 - PWA: instalable (sin errores de instalabilidad en Chrome), el service worker se activa y la app abre sin conexión. El precache solo incluye las fuentes latinas.
 - Las capturas de `docs/capturas/` se tomaron de noche: en "Hoy" no aparece la tarjeta "Siguiente paciente" porque ya no quedan citas. Para el informe conviene repetirlas en horario de atención: `npm run auditoria -- https://kiru-odonto.netlify.app`.
 - Limpieza pendiente: los usuarios anónimos y consultorios demo se acumulan en Supabase. Conviene una tarea programada (pg_cron) que borre los demo de más de 7 días.
+
+## Fase 5 — Sistema propio de Bio Salud-Oral (18/12)
+- **Diseño elegido**: Opción 3 "Bio", con el logo definitivo de `docs/logo/logo-referencia.png` redibujado en SVG (`src/components/Logo.tsx`, `public/isotipo.svg`). Ver `docs/propuestas/README.md`.
+- **Consultorio real creado** en Supabase (slug `bio-salud-oral`, `es_demo = false`) **con dirección y WhatsApp vacíos** a propósito: no se publica un dato inventado de un negocio real. Mientras estén vacíos:
+  - la portada muestra "Dirección por confirmar" y un mapa de Juliaca;
+  - "Pedir cita por WhatsApp" abre WhatsApp sin número (pide elegir el contacto).
+  
+  El doctor los completa en Ajustes al crear su cuenta (`docs/crear-cuenta-doctor.md`).
+- **Sin registro público**: se eliminó la RPC `registrar_consultorio`. Supabase Auth sigue aceptando altas por API (lo exige el inicio anónimo de la demo), pero una cuenta sin perfil no ve nada (RLS) y la app le muestra "Tu cuenta aún no está vinculada".
+- **Invitar asistente** con contraseña temporal (Edge Function `invitar-asistente`, `verify_jwt = false` porque valida el token por su cuenta). Se eligió esto en lugar de un correo de invitación: el correo incluido en Supabase solo envía a miembros del equipo del proyecto, así que la invitación por correo no llegaría sin un SMTP propio.
+- **Demo** movida a `/demo` (no enlazada) con banner fijo. Si había una sesión real abierta, `iniciarDemo` la cierra antes de entrar como anónimo.
+- **Seed** ampliado a 30 días hacia atrás y 7 hacia adelante, con motivos de consulta ponderados, para que Reportes tenga datos útiles.
+- El recordatorio de WhatsApp incluye el **código de 4 dígitos** del paciente para "Ver mi cita".
+- **Reducir movimiento**: `MotionGlobalConfig.skipAnimations` y Recharts sin animación. Además de cumplir WCAG 2.3.3, esto hace estables las capturas automáticas.
+- **Capturas** (`npm run auditoria`) con horario simulado: el reloj del navegador se fija hoy a las 10:40 (hora de Lima) y las citas de hoy desde las 10:30 se ponen como confirmadas o por confirmar con la propia sesión demo. En móvil, las pantallas de la app se capturan al tamaño del teléfono.
+- El mapa embebido de Google no aparece en las capturas automáticas (el navegador sin interfaz no lo carga a tiempo); en un navegador normal sí carga.
+- Bundle: Recharts (~460 kB) y Framer Motion van en chunks separados que solo cargan las pantallas que los usan.

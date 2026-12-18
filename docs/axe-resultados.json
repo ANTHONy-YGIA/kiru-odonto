@@ -1,82 +1,82 @@
 [
   {
     "tamano": "movil",
-    "pantalla": "01-landing",
+    "pantalla": "01-inicio",
     "violaciones": []
   },
   {
     "tamano": "movil",
-    "pantalla": "02-acceso",
+    "pantalla": "02-acceso-paciente",
     "violaciones": []
   },
   {
     "tamano": "movil",
-    "pantalla": "03-hoy",
+    "pantalla": "03-acceso-personal",
     "violaciones": []
   },
   {
     "tamano": "movil",
-    "pantalla": "04-agenda-dia",
+    "pantalla": "04-hoy",
     "violaciones": []
   },
   {
     "tamano": "movil",
-    "pantalla": "05-agenda-semana",
+    "pantalla": "05-agenda-dia",
     "violaciones": []
   },
   {
     "tamano": "movil",
-    "pantalla": "06-nueva-cita-motivo",
+    "pantalla": "06-agenda-semana",
     "violaciones": []
   },
   {
     "tamano": "movil",
-    "pantalla": "07-nueva-cita-horario",
+    "pantalla": "07-nueva-cita-motivo",
     "violaciones": []
   },
   {
     "tamano": "movil",
-    "pantalla": "08-confirmaciones",
+    "pantalla": "08-nueva-cita-horario",
     "violaciones": []
   },
   {
     "tamano": "movil",
-    "pantalla": "09-pacientes",
+    "pantalla": "09-reportes-7-dias",
     "violaciones": []
   },
   {
     "tamano": "movil",
-    "pantalla": "10-ficha-odontograma",
+    "pantalla": "10-reportes-30-dias",
     "violaciones": []
   },
   {
     "tamano": "movil",
-    "pantalla": "11-ficha-plan",
+    "pantalla": "11-confirmaciones",
     "violaciones": []
   },
   {
     "tamano": "movil",
-    "pantalla": "12-lista-espera",
+    "pantalla": "12-pacientes",
     "violaciones": []
   },
   {
     "tamano": "movil",
-    "pantalla": "13-recall",
+    "pantalla": "13-ficha-odontograma",
     "violaciones": []
   },
   {
     "tamano": "movil",
-    "pantalla": "14-acceso-paciente",
+    "pantalla": "14-ficha-plan",
     "violaciones": []
   },
   {
     "tamano": "movil",
-    "pantalla": "15-portal-mi-cita",
+    "pantalla": "15-lista-espera",
     "violaciones": []
   },
   {
     "tamano": "movil",
-    "pantalla": "16-portal-tratamiento",
+    "pantalla": "16-recall",
     "violaciones": []
   },
   {
@@ -85,88 +85,108 @@
     "violaciones": []
   },
   {
-    "tamano": "escritorio",
-    "pantalla": "01-landing",
+    "tamano": "movil",
+    "pantalla": "18-portal-mi-cita",
+    "violaciones": []
+  },
+  {
+    "tamano": "movil",
+    "pantalla": "19-portal-tratamiento",
     "violaciones": []
   },
   {
     "tamano": "escritorio",
-    "pantalla": "02-acceso",
+    "pantalla": "01-inicio",
     "violaciones": []
   },
   {
     "tamano": "escritorio",
-    "pantalla": "03-hoy",
+    "pantalla": "02-acceso-paciente",
     "violaciones": []
   },
   {
     "tamano": "escritorio",
-    "pantalla": "04-agenda-dia",
+    "pantalla": "03-acceso-personal",
     "violaciones": []
   },
   {
     "tamano": "escritorio",
-    "pantalla": "05-agenda-semana",
+    "pantalla": "04-hoy",
     "violaciones": []
   },
   {
     "tamano": "escritorio",
-    "pantalla": "06-nueva-cita-motivo",
+    "pantalla": "05-agenda-dia",
     "violaciones": []
   },
   {
     "tamano": "escritorio",
-    "pantalla": "07-nueva-cita-horario",
+    "pantalla": "06-agenda-semana",
     "violaciones": []
   },
   {
     "tamano": "escritorio",
-    "pantalla": "08-confirmaciones",
+    "pantalla": "07-nueva-cita-motivo",
     "violaciones": []
   },
   {
     "tamano": "escritorio",
-    "pantalla": "09-pacientes",
+    "pantalla": "08-nueva-cita-horario",
     "violaciones": []
   },
   {
     "tamano": "escritorio",
-    "pantalla": "10-ficha-odontograma",
+    "pantalla": "09-reportes-7-dias",
     "violaciones": []
   },
   {
     "tamano": "escritorio",
-    "pantalla": "11-ficha-plan",
+    "pantalla": "10-reportes-30-dias",
     "violaciones": []
   },
   {
     "tamano": "escritorio",
-    "pantalla": "12-lista-espera",
+    "pantalla": "11-confirmaciones",
     "violaciones": []
   },
   {
     "tamano": "escritorio",
-    "pantalla": "13-recall",
+    "pantalla": "12-pacientes",
     "violaciones": []
   },
   {
     "tamano": "escritorio",
-    "pantalla": "14-acceso-paciente",
+    "pantalla": "13-ficha-odontograma",
     "violaciones": []
   },
   {
     "tamano": "escritorio",
-    "pantalla": "15-portal-mi-cita",
+    "pantalla": "14-ficha-plan",
     "violaciones": []
   },
   {
     "tamano": "escritorio",
-    "pantalla": "16-portal-tratamiento",
+    "pantalla": "15-lista-espera",
+    "violaciones": []
+  },
+  {
+    "tamano": "escritorio",
+    "pantalla": "16-recall",
     "violaciones": []
   },
   {
     "tamano": "escritorio",
     "pantalla": "17-ajustes",
+    "violaciones": []
+  },
+  {
+    "tamano": "escritorio",
+    "pantalla": "18-portal-mi-cita",
+    "violaciones": []
+  },
+  {
+    "tamano": "escritorio",
+    "pantalla": "19-portal-tratamiento",
     "violaciones": []
   }
 ]

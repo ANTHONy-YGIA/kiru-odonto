@@ -52,7 +52,7 @@ export function DetalleCita({ cita, onCerrar }: { cita: Cita | null; onCerrar: (
       {cita && p && estado && (
         <div className="space-y-4">
           <div>
-            <p className="font-display text-2xl font-extrabold text-stone-900">{p.nombres} {p.apellidos}</p>
+            <p className="font-display text-2xl font-semibold text-tinta">{p.nombres} {p.apellidos}</p>
             <p className="text-stone-700">{capitalizar(fechaLarga(cita.inicio))} · {hora(cita.inicio)} · {cita.duracion_min} min</p>
             <p className="text-stone-700">{cita.motivo}</p>
             <div className="mt-2 flex flex-wrap items-center gap-2">
@@ -100,7 +100,7 @@ export function DetalleCita({ cita, onCerrar }: { cita: Cita | null; onCerrar: (
                 <div className="grid grid-cols-3 gap-2">
                   {([['confirmada', CheckCircle2, 'Confirmó'], ['atendida', CalendarCheck, 'Atendida'], ['no_asistio', UserX, 'No asistió']] as const).map(([v, I, t]) => (
                     <button key={v} type="button" aria-pressed={estado === v} onClick={() => cambiar(v)} disabled={estado === v}
-                      className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl border text-sm font-semibold ${estado === v ? `${ESTADOS[v].clase} border-transparent` : 'border-stone-300 bg-white hover:border-brand-600'}`}>
+                      className={`flex min-h-14 flex-col items-center justify-center gap-0.5 rounded-xl border text-sm font-semibold ${estado === v ? `${ESTADOS[v].clase} border-transparent` : 'border-bio-100 bg-white hover:border-brand-600'}`}>
                       <I className="size-5" aria-hidden="true" /> {t}
                     </button>
                   ))}

@@ -1,7 +1,8 @@
 import { addDays, startOfDay } from 'date-fns'
-import { Hourglass, MessageCircle, Plus, Trash2 } from 'lucide-react'
+import { MessageCircle, Plus, Trash2 } from 'lucide-react'
 import { useState, type FormEvent } from 'react'
 import { abrirNuevaCita } from '../components/AppLayout'
+import { Ilustracion } from '../components/Ilustraciones'
 import { btn, Campo, Cargando, Dialogo, EncabezadoPagina, input, tarjeta, Vacio } from '../components/ui'
 import { agregarAEspera, listarCitas, listarEspera, listarPacientes, marcarAvisado, quitarDeEspera } from '../data/repository'
 import { diaRelativo, hora, slotsDelDia } from '../lib/fechas'
@@ -47,13 +48,13 @@ export function Espera() {
             </div>
           )}
           {datos.espera.length === 0 ? (
-            <Vacio icono={<Hourglass className="size-6" aria-hidden="true" />} titulo="La lista está vacía" texto="Cuando un paciente pida adelantar su cita, agrégalo aquí y te avisaremos si se libera un espacio." />
+            <Vacio icono={<Ilustracion nombre="espera" />} titulo="La lista está vacía" texto="Cuando un paciente pida adelantar su cita, agrégalo aquí y te avisaremos si se libera un espacio." />
           ) : (
             <ol className="space-y-3">
               {datos.espera.map((e) => e.paciente && (
                 <li key={e.id} className={`${tarjeta} flex flex-wrap items-center gap-3 p-4`}>
                   <div className="min-w-0 flex-1">
-                    <p className="font-semibold text-stone-900">{e.paciente.nombres} {e.paciente.apellidos}</p>
+                    <p className="font-semibold text-tinta">{e.paciente.nombres} {e.paciente.apellidos}</p>
                     <p className="text-sm text-stone-600">{e.motivo}{e.preferencia ? ` · Prefiere: ${e.preferencia}` : ''}</p>
                     {e.avisado_at && <p className="text-sm font-medium text-emerald-800">Avisado {diaRelativo(e.avisado_at)} a las {hora(e.avisado_at)}</p>}
                   </div>
