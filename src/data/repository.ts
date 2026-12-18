@@ -245,3 +245,9 @@ export async function portalHorarios(token: string, fecha: string): Promise<stri
 export async function portalReprogramar(token: string, inicio: string) {
   ok(await supabase.rpc('portal_reprogramar', { p_token: token, p_inicio: inicio }))
 }
+
+export async function pacientesEnTratamiento(): Promise<Set<string>> {
+  const planes = ok(await supabase.from('planes_tratamiento').select('paciente_id, plan_pasos(estado)')) as
+    { paciente_id: string; plan_pasos: { estado: EstadoPaso }[] }[]
+  return new Set(planes.filter((p) => p.plan_pasos.some((s) => s.estado !== 'hecho')).map((p) => p.paciente_id))
+}
