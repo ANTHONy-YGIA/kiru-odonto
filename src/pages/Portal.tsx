@@ -48,12 +48,12 @@ export function Portal() {
 
   if (datos === undefined) return <Cargando texto="Buscando tu cita…" />
   if (datos === null) return (
-    <div className="mx-auto max-w-md px-5 py-10">
+    <main className="mx-auto max-w-md px-5 py-10">
       <Logo />
       <div className="mt-8"><Vacio icono={<CalendarDays className="size-6" />} titulo="No encontramos esta cita" texto="El enlace puede estar incompleto o la cita ya no existe. Escribe al consultorio para que te envíen uno nuevo.">
         <Link to="/acceso?rol=paciente" className={`${btn.secundario} mt-2`}>Entrar con DNI y código</Link>
       </Vacio></div>
-    </div>
+    </main>
   )
 
   const { cita, consultorio, paciente, pasos } = datos
@@ -92,7 +92,7 @@ export function Portal() {
   return (
     <div className="min-h-dvh bg-stone-50">
       <div className="awayu" aria-hidden="true" />
-      <div className="mx-auto max-w-lg px-5 pt-5 pb-12">
+      <main className="mx-auto max-w-lg px-5 pt-5 pb-12">
         <header className="flex items-center justify-between">
           <Logo />
         </header>
@@ -201,7 +201,7 @@ export function Portal() {
             </div>
           )}
         </section>
-      </div>
+      </main>
     </div>
   )
 }

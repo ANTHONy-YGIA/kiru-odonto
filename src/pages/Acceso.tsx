@@ -15,7 +15,7 @@ export function Acceso() {
   return (
     <div className="min-h-dvh bg-stone-50">
       <div className="awayu" aria-hidden="true" />
-      <div className="mx-auto max-w-md px-5 py-8">
+      <main className="mx-auto max-w-md px-5 py-8">
         <Link to="/" aria-label="KiruOdonto, ir al inicio"><Logo /></Link>
         <h1 className="mt-8 text-3xl font-extrabold tracking-tight">{pasoConsultorio ? 'Datos de tu consultorio' : 'Entrar'}</h1>
 
@@ -35,7 +35,7 @@ export function Acceso() {
             </div>
           </>
         )}
-      </div>
+      </main>
     </div>
   )
 }

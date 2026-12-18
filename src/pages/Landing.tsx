@@ -65,7 +65,7 @@ export function Landing() {
                   <p className="text-xs text-brand-100">Siguiente paciente · 10:30</p>
                   <p className="font-display text-lg font-bold">Juan Carlos Mamani</p>
                   <p className="text-sm text-brand-100">Endodoncia · pieza 26</p>
-                  <p className="mt-2 inline-flex items-center gap-1 rounded-lg bg-coral-500 px-2 py-1 text-xs font-bold"><AlertTriangle className="size-3.5" /> Alergia: Penicilina</p>
+                  <p className="mt-2 inline-flex items-center gap-1 rounded-lg bg-coral-700 px-2 py-1 text-xs font-bold"><AlertTriangle className="size-3.5" /> Alergia: Penicilina</p>
                 </div>
                 {[
                   ['09:00', 'Rosa Quispe', 'Limpieza', 'bg-sky-100 text-sky-900', CalendarCheck2, 'Atendida'],
@@ -75,16 +75,16 @@ export function Landing() {
                   const Icono = I as typeof CheckCircle2
                   return (
                     <div key={h as string} className="flex items-center gap-3 rounded-xl bg-white p-3 shadow-sm">
-                      <span className="font-display text-sm font-bold text-stone-500">{h as string}</span>
-                      <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{n as string}</p><p className="text-xs text-stone-500">{m as string}</p></div>
+                      <span className="font-display text-sm font-bold text-stone-600">{h as string}</span>
+                      <div className="min-w-0 flex-1"><p className="truncate text-sm font-semibold">{n as string}</p><p className="text-xs text-stone-600">{m as string}</p></div>
                       <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-semibold ${c}`}><Icono className="size-3" />{t as string}</span>
                     </div>
                   )
                 })}
                 <div className="flex items-center gap-3 rounded-xl border-2 border-dashed border-brand-300 p-3 text-sm font-semibold text-brand-800">
-                  <span className="font-display text-stone-500">11:30</span> Libre · toca para agendar
+                  <span className="font-display text-stone-600">11:30</span> Libre · toca para agendar
                 </div>
-                <div className="flex items-center gap-3 rounded-xl bg-stone-100 p-3 text-sm text-stone-500">
+                <div className="flex items-center gap-3 rounded-xl bg-stone-100 p-3 text-sm text-stone-700">
                   <Lock className="size-4" /> 13:00 – 15:00 · Fuera de horario
                 </div>
               </div>

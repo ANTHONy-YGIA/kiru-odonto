@@ -79,13 +79,13 @@ export function Agenda() {
                     return (
                       <li key={c.id}>
                         <button type="button" onClick={() => setAbierta(c)}
-                          className={`flex min-h-11 w-full items-center gap-2 rounded-lg border-l-4 bg-stone-50 px-2 py-1.5 text-left text-sm hover:bg-brand-50 ${E.borde}`}
-                          aria-label={`${hora(c.inicio)} ${c.paciente?.nombres} ${c.paciente?.apellidos}, ${E.texto}`}>
+                          className={`flex min-h-11 w-full items-center gap-2 rounded-lg border-l-4 bg-stone-50 px-2 py-1.5 text-left text-sm hover:bg-brand-50 ${E.borde}`}>
                           <span className="font-semibold text-stone-500">{hora(c.inicio)}</span>
                           <span className={`min-w-0 flex-1 truncate ${c.estado === 'cancelada' ? 'text-stone-500 line-through' : 'text-stone-900'}`}>
                             {c.paciente?.nombres.split(' ')[0]} {c.paciente?.apellidos.split(' ')[0]}
                           </span>
                           <E.icono className="size-4 shrink-0 text-stone-600" aria-hidden="true" />
+                          <span className="sr-only">, {E.texto}</span>
                         </button>
                       </li>
                     )

@@ -1,0 +1,172 @@
+[
+  {
+    "tamano": "movil",
+    "pantalla": "01-landing",
+    "violaciones": []
+  },
+  {
+    "tamano": "movil",
+    "pantalla": "02-acceso",
+    "violaciones": []
+  },
+  {
+    "tamano": "movil",
+    "pantalla": "03-hoy",
+    "violaciones": []
+  },
+  {
+    "tamano": "movil",
+    "pantalla": "04-agenda-dia",
+    "violaciones": []
+  },
+  {
+    "tamano": "movil",
+    "pantalla": "05-agenda-semana",
+    "violaciones": []
+  },
+  {
+    "tamano": "movil",
+    "pantalla": "06-nueva-cita-motivo",
+    "violaciones": []
+  },
+  {
+    "tamano": "movil",
+    "pantalla": "07-nueva-cita-horario",
+    "violaciones": []
+  },
+  {
+    "tamano": "movil",
+    "pantalla": "08-confirmaciones",
+    "violaciones": []
+  },
+  {
+    "tamano": "movil",
+    "pantalla": "09-pacientes",
+    "violaciones": []
+  },
+  {
+    "tamano": "movil",
+    "pantalla": "10-ficha-odontograma",
+    "violaciones": []
+  },
+  {
+    "tamano": "movil",
+    "pantalla": "11-ficha-plan",
+    "violaciones": []
+  },
+  {
+    "tamano": "movil",
+    "pantalla": "12-lista-espera",
+    "violaciones": []
+  },
+  {
+    "tamano": "movil",
+    "pantalla": "13-recall",
+    "violaciones": []
+  },
+  {
+    "tamano": "movil",
+    "pantalla": "14-acceso-paciente",
+    "violaciones": []
+  },
+  {
+    "tamano": "movil",
+    "pantalla": "15-portal-mi-cita",
+    "violaciones": []
+  },
+  {
+    "tamano": "movil",
+    "pantalla": "16-portal-tratamiento",
+    "violaciones": []
+  },
+  {
+    "tamano": "movil",
+    "pantalla": "17-ajustes",
+    "violaciones": []
+  },
+  {
+    "tamano": "escritorio",
+    "pantalla": "01-landing",
+    "violaciones": []
+  },
+  {
+    "tamano": "escritorio",
+    "pantalla": "02-acceso",
+    "violaciones": []
+  },
+  {
+    "tamano": "escritorio",
+    "pantalla": "03-hoy",
+    "violaciones": []
+  },
+  {
+    "tamano": "escritorio",
+    "pantalla": "04-agenda-dia",
+    "violaciones": []
+  },
+  {
+    "tamano": "escritorio",
+    "pantalla": "05-agenda-semana",
+    "violaciones": []
+  },
+  {
+    "tamano": "escritorio",
+    "pantalla": "06-nueva-cita-motivo",
+    "violaciones": []
+  },
+  {
+    "tamano": "escritorio",
+    "pantalla": "07-nueva-cita-horario",
+    "violaciones": []
+  },
+  {
+    "tamano": "escritorio",
+    "pantalla": "08-confirmaciones",
+    "violaciones": []
+  },
+  {
+    "tamano": "escritorio",
+    "pantalla": "09-pacientes",
+    "violaciones": []
+  },
+  {
+    "tamano": "escritorio",
+    "pantalla": "10-ficha-odontograma",
+    "violaciones": []
+  },
+  {
+    "tamano": "escritorio",
+    "pantalla": "11-ficha-plan",
+    "violaciones": []
+  },
+  {
+    "tamano": "escritorio",
+    "pantalla": "12-lista-espera",
+    "violaciones": []
+  },
+  {
+    "tamano": "escritorio",
+    "pantalla": "13-recall",
+    "violaciones": []
+  },
+  {
+    "tamano": "escritorio",
+    "pantalla": "14-acceso-paciente",
+    "violaciones": []
+  },
+  {
+    "tamano": "escritorio",
+    "pantalla": "15-portal-mi-cita",
+    "violaciones": []
+  },
+  {
+    "tamano": "escritorio",
+    "pantalla": "16-portal-tratamiento",
+    "violaciones": []
+  },
+  {
+    "tamano": "escritorio",
+    "pantalla": "17-ajustes",
+    "violaciones": []
+  }
+]

@@ -35,3 +35,14 @@ El CLAUDE.md original decía "sin backend" y "PIN 1234". Por instrucción poster
 - En el navegador (local): login, Hoy, Nueva cita en 3 pasos con candados, odontograma guardando en Supabase, portal del paciente.
 - Advisors de Supabase: solo avisos esperados (funciones security definer ejecutables por anon/authenticated; las del portal son públicas por diseño y validan el token, las demás validan `auth.uid()`).
 - Cuenta de prueba local (correo + contraseña) en `.env.test.local`, que no se sube a git.
+
+## Verificación en producción y Fase 4 (17/12, noche)
+- En https://kiru-odonto.netlify.app: "Probar demo" crea y siembra el consultorio en ~3 s.
+- Portal en dos pestañas: **confirmar** y **reprogramar** (09:30 → 16:00) se ven en la agenda de la otra pestaña sin recargar (Realtime).
+- El **login con correo** en la URL publicada no lo probó Claude (no escribe contraseñas en sitios publicados); se probó en local contra el mismo Supabase. Falta que el equipo lo pruebe en Netlify.
+- Dirección de la demo corregida: "Jr. Ilave 315" + ciudad "Juliaca, Puno" (antes salía "Juliaca, Juliaca").
+- axe (WCAG 2.2 A/AA): 0 violaciones en 34 estados (17 pantallas × 2 tamaños). Script reutilizable: `npm run auditoria -- <URL>` (por defecto `http://localhost:4173` con `npx vite preview`). **Cada ejecución crea 2 consultorios demo anónimos** en Supabase.
+- Lighthouse 13 (móvil, build final en local): landing 100/100/100/100; portal 96/100/100/100. Informes en `docs/lighthouse/` (`netlify-antes-*` corresponde al despliegue anterior a las correcciones).
+- PWA: instalable (sin errores de instalabilidad en Chrome), el service worker se activa y la app abre sin conexión. El precache solo incluye las fuentes latinas.
+- Las capturas de `docs/capturas/` se tomaron de noche: en "Hoy" no aparece la tarjeta "Siguiente paciente" porque ya no quedan citas. Para el informe conviene repetirlas en horario de atención: `npm run auditoria -- https://kiru-odonto.netlify.app`.
+- Limpieza pendiente: los usuarios anónimos y consultorios demo se acumulan en Supabase. Conviene una tarea programada (pg_cron) que borre los demo de más de 7 días.

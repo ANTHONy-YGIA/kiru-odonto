@@ -60,8 +60,8 @@ export function Timeline({ dia, horario, citas, onAbrir }: { dia: Date; horario:
           {s.cita ? <TarjetaCita c={s.cita} onAbrir={onAbrir} /> : s.estado === 'libre' && (
             <button type="button" onClick={() => abrirNuevaCita({ inicio: s.inicio })}
               className="flex min-h-12 w-full items-center gap-2 rounded-xl border-2 border-dashed border-brand-300 px-3 text-left text-sm font-semibold text-brand-800 transition-colors duration-150 hover:border-brand-600 hover:bg-brand-50"
-              aria-label={`${hora(s.inicio)} libre: agendar en este horario`}>
-              <Plus className="size-4" aria-hidden="true" /> Libre · toca para agendar
+>
+              <Plus className="size-4" aria-hidden="true" /> <span className="sr-only">{hora(s.inicio)}: </span>Libre · toca para agendar
             </button>
           )}
         </div>

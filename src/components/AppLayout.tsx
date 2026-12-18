@@ -50,7 +50,8 @@ export function AppLayout() {
       </a>
 
       {/* Barra lateral (≥1024 px) */}
-      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-stone-200 bg-white lg:flex">
+      <div className="hidden border-r border-stone-200 bg-white lg:block">
+      <aside className="sticky top-0 flex h-dvh flex-col">
         <div className="awayu" aria-hidden="true" />
         <div className="flex items-center gap-3 px-5 pt-5 pb-4">
           <Isotipo className="size-10" />
@@ -78,6 +79,7 @@ export function AppLayout() {
         </nav>
         <p className="px-5 py-4 text-xs text-stone-500">KiruOdonto · “kiru” es diente en quechua</p>
       </aside>
+      </div>
 
       <div className="min-w-0">
         {/* Cabecera móvil */}
