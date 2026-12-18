@@ -3,7 +3,7 @@
 import type { RealtimeChannel, Session } from '@supabase/supabase-js'
 import { supabase } from '../lib/supabase'
 import type {
-  Cita, Consultorio, ConsultorioPublico, EnEspera, EstadoCita, EstadoPaso, Evolucion, Hallazgo, Paciente, PacienteNuevo,
+  Cita, Consultorio, EvaluacionNueva, ConsultorioPublico, EnEspera, EstadoCita, EstadoPaso, Evolucion, Hallazgo, Paciente, PacienteNuevo,
   Perfil, Plan, PlanPaso, Recordatorio, RespuestaCita, ResumenPaciente,
 } from '../types'
 
@@ -356,4 +356,16 @@ export async function pacientesEnTratamiento(): Promise<Set<string>> {
   const planes = ok(await supabase.from('planes_tratamiento').select('paciente_id, plan_pasos(estado)')) as
     { paciente_id: string; plan_pasos: { estado: EstadoPaso }[] }[]
   return new Set(planes.filter((p) => p.plan_pasos.some((s) => s.estado !== 'hecho')).map((p) => p.paciente_id))
+}
+
+// ------------------------------------------------ Evaluación con usuarios ----
+/** Guarda una respuesta anónima. La tabla solo admite INSERT (nadie la lee salvo el doctor), por eso no se pide `select`. */
+export async function enviarEvaluacion(r: EvaluacionNueva): Promise<void> {
+  const { error } = await supabase.from('evaluaciones').insert(r)
+  if (!error) return
+  const msg = error.message ?? ''
+  if (error.code === 'P0001') throw new ErrorAmigable(msg)
+  if (msg.includes('Failed to fetch') || msg.includes('NetworkError'))
+    throw new ErrorAmigable('No hay conexión. Tus respuestas siguen guardadas en este equipo: revisa tu internet y vuelve a tocar "Enviar".')
+  throw new ErrorAmigable('No pudimos guardar tus respuestas. Siguen guardadas en este equipo: inténtalo otra vez en un momento.')
 }

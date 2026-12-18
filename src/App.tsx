@@ -13,6 +13,7 @@ const MiSalud = lazy(() => import('./pages/PortalPaciente').then((m) => ({ defau
 const Respuesta = lazy(() => import('./pages/Respuesta').then((m) => ({ default: m.Respuesta })))
 const Consultorio = lazy(() => import('./pages/Consultorio').then((m) => ({ default: m.Consultorio })))
 const CambiarClave = lazy(() => import('./pages/Consultorio').then((m) => ({ default: m.CambiarClave })))
+const Evaluacion = lazy(() => import('./pages/Evaluacion').then((m) => ({ default: m.Evaluacion })))
 const Demo = lazy(() => import('./pages/Demo').then((m) => ({ default: m.Demo })))
 const Hoy = lazy(() => import('./pages/Hoy').then((m) => ({ default: m.Hoy })))
 const Agenda = lazy(() => import('./pages/Agenda').then((m) => ({ default: m.Agenda })))
@@ -56,6 +57,7 @@ export default function App() {
           <Route path="/consultorio" element={<Consultorio />} />
           <Route path="/consultorio/clave" element={<CambiarClave />} />
           <Route path="/demo" element={<Demo />} />
+          <Route path="/evaluacion" element={<Evaluacion />} />
           <Route path="/acceso" element={<AccesoAntiguo />} />
           <Route path="/app" element={<AppLayout />}>
             <Route index element={<Navigate to="hoy" replace />} />

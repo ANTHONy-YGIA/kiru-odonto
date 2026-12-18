@@ -107,3 +107,26 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Barra de progreso nativa (<progress>) con los colores de la marca: track menta claro, avance verde oscuro. */
+.progreso {
+  appearance: none;
+  border: 0 solid;
+  overflow: clip;
+  inline-size: 100%;
+  block-size: 0.625rem;
+  border-radius: 1e5px;
+  background: #dcefe7;
+}
+.progreso::-webkit-progress-bar {
+  background: transparent;
+}
+.progreso::-webkit-progress-value {
+  background: #0b4d3b;
+  border-radius: 1e5px;
+  transition: inline-size 0.3s;
+}
+.progreso::-moz-progress-bar {
+  background: #0b4d3b;
+  border-radius: 1e5px;
+}

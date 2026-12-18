@@ -176,3 +176,24 @@ export interface RespuestaCita {
 }
 
 export const MOTIVOS = ['Evaluación', 'Limpieza', 'Curación/resina', 'Endodoncia', 'Extracción', 'Control', 'Ortodoncia', 'Urgencia'] as const
+
+// ------------------------------------------------ Evaluación con usuarios ----
+export type Completo = 'si' | 'dificultad' | 'no'
+/** Una respuesta anónima de /evaluacion (sin nombre, correo ni id de usuario). */
+export interface EvaluacionNueva {
+  consentimiento: true
+  edad_rango: '18-24' | '25-34' | '35-44' | '45-59' | '60+'
+  perfil: 'estudiante' | 'paciente' | 'salud' | 'otro'
+  uso_celular: 'varias_horas' | 'diario' | 'semanal' | 'casi_nunca'
+  t1_completo: Completo; t1_seq: number
+  t2_completo: Completo; t2_seq: number
+  t3_completo: Completo; t3_seq: number
+  t4_completo: Completo; t4_seq: number
+  sus: number[]
+  ueq: number[]
+  gusto: string
+  confusion: string
+  mejora: string
+  dispositivo: 'movil' | 'escritorio'
+  duracion_seg: number | null
+}

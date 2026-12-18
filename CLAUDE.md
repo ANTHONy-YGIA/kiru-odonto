@@ -79,6 +79,7 @@ Es el proyecto final del curso **Interacción Humano Computador (UNAP)**. La rú
 /respuesta/:token     Respuesta al recordatorio ("Asistiré" / "No podré ir"), sin sesión, token de un solo uso
 /consultorio          Acceso del personal (correo + contraseña). /consultorio/clave: cambiar contraseña temporal
 /demo                 Demo anónima para evaluadores (no enlazada)
+/evaluacion           Evaluación con usuarios: consentimiento anónimo, 4 tareas + SEQ, SUS, UEQ-S, 3 preguntas abiertas (no enlazada)
 /app/hoy              Inicio del consultorio (siguiente paciente, indicadores, mini gráfico, agenda del día)
 /app/reportes         Citas por día, asistencia vs. inasistencia, ocupación, motivos (7 o 30 días)
 /app/agenda           Agenda día / semana
@@ -124,6 +125,10 @@ Navegación consultorio: **barra inferior flotante en móvil** (Hoy, Agenda, Pac
 16. **Capturas para el informe** con Playwright en `docs/capturas/` (móvil 390×844 y escritorio 1440×900) de: landing, acceso, hoy, agenda (con horario bloqueado visible), nueva cita, pacientes, ficha con odontograma, confirmaciones, lista de espera, recall, portal del paciente.
 17. `docs/decisiones-ux.md`: tabla "Decisión de diseño → principio (Norman/Nielsen/WCAG) → dónde se ve en la app". Será insumo del informe.
 
+### Etapa 2 — Evaluación con usuarios reales (en curso)
+24. `/evaluacion` (sin enlace): página por pasos con barra de progreso y borrador local. Guarda en `evaluaciones`: insert anónimo validado por checks y límite de 30 por minuto; lectura solo para el doctor real (`private.es_doctor_real()`).
+25. Análisis: `npm run evaluacion` (`scripts/analisis-evaluacion.mjs`) → `docs/evaluacion/resultados.md`, `respuestas.csv` y gráficos PNG. Calcula SUS con Bangor y percentil, UEQ-S con benchmark, y éxito y SEQ por tarea. Detalle en `docs/evaluacion/README.md`.
+
 ### Fase 6 — Flujo real paciente ↔ consultorio (hecha)
 22. Cuentas de paciente, portal, anti-abuso, bloqueo, recordatorios automáticos (correo + push) y panel con confirmaciones en vivo.
 23. Prueba E2E: `node scripts/e2e-flujo.mjs` (necesita `.env.test.local` con cuentas de prueba; ver el encabezado del script).
@@ -148,4 +153,4 @@ Navegación consultorio: **barra inferior flotante en móvil** (Hoy, Agenda, Pac
 - Al terminar cada fase: despliega, comparte la URL y un resumen breve de lo hecho y lo pendiente.
 
 ## Fuera de alcance ahora
-Pagos/precios, facturación, radiografías e imágenes, recuperación de contraseña desde la web (por ahora desde Supabase), WhatsApp por API, el informe (se hace después, en otra etapa).
+Pagos/precios, facturación, radiografías e imágenes, recuperación de contraseña desde la web (por ahora desde Supabase), WhatsApp por API, el informe (se hace después, en otra etapa). No inventes resultados de la evaluación: `docs/evaluacion/resultados.md` solo se genera con respuestas reales.

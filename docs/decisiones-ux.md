@@ -196,3 +196,26 @@ Las capturas citadas están en [`docs/capturas/`](capturas/) (móvil 390×844 y 
     - Un horario pasado en el enlace no queda preseleccionado.
     - Al enviar con errores, el foco va al primer campo con error.
 
+## 11. Etapa 2: evaluación con usuarios (`/evaluacion`)
+
+| Decisión de diseño | Principio | Dónde se ve en la app |
+|---|---|---|
+| Un paso por pantalla, con **barra de progreso nativa** (`<progress>` con etiqueta "Paso X de 10" y nombre del paso). | Nielsen #1 (visibilidad del estado); reduce la carga cognitiva. | Arriba de cada paso. |
+| **Consentimiento breve y anónimo** antes de empezar: qué se guarda, para qué y que se puede dejar. Sin nombre, correo ni teléfono. | Ética de la evaluación; Ley 29733 (minimización de datos). | Paso 1. |
+| La demo se abre **en otra pestaña** (aviso visible y para lectores de pantalla). El **borrador se guarda en el equipo**, así que cambiar de pestaña o recargar no pierde respuestas. | Prevención de errores (Nielsen #5); control y libertad (#3). | Pasos 3 a 7. |
+| Cada tarea se lee junto a sus preguntas. "Si te toma más de 2 minutos, déjala" quita la presión y hace que fallar también sea un dato útil. | Nielsen #10 (ayuda); reducir la ansiedad del participante. | Pasos 4 a 7. |
+| Las escalas (SEQ, SUS y UEQ-S) usan **radios nativos** dentro de `fieldset`/`legend`, dibujados como botones de 48 px de alto (≥ 44 px de ancho en móvil). Se manejan con las flechas del teclado. Los extremos ("Muy difícil" / "Muy fácil", "obstructivo" / "impulsor") forman parte del nombre accesible de los puntos 1 y 7. | WCAG 1.3.1, 2.5.8 (tamaño del objetivo), 4.1.2; Fitts. | Pasos 4 a 9. |
+| **No se avanza con preguntas sin responder**. Aparece un resumen de errores que recibe el foco, con enlaces a cada pregunta que falta, y un mensaje junto a cada grupo. Al avanzar, el foco va al título del nuevo paso. | WCAG 3.3.1, 3.3.3, 2.4.3; Nielsen #9. | Todos los pasos. |
+| Las preguntas abiertas son **opcionales** y lo dicen. El botón final dice lo que hace: "Enviar respuestas". | Nielsen #2 y #5. | Paso 10. |
+| La base valida cada valor (rangos, longitudes, consentimiento) y limita los envíos masivos. Si falla la red, el mensaje dice que las respuestas siguen guardadas y qué hacer. | Prevención y recuperación de errores (Nielsen #9). | Envío. |
+
+- **Verificación (18/12/2026)**:
+  - axe-core (WCAG 2.0/2.1/2.2 A y AA) sobre 8 pasos en móvil y 9 en escritorio, incluidos los estados con error y la pantalla de agradecimiento: **0 violaciones**.
+  - Comprobado:
+    - el foco va al resumen de errores y al título de cada paso;
+    - la barra de progreso avanza;
+    - al recargar se conservan el paso y las respuestas;
+    - las opciones miden 45×48 px (UEQ-S en móvil) y 64×48 px (SUS en móvil);
+    - un envío anónimo real se guardó (y luego se borró).
+  - Permisos (transacción revertida): anónimo inserta, pero no lee ni edita; valores fuera de rango, rechazados; otro usuario ve 0 filas; el doctor ve las respuestas.
+
